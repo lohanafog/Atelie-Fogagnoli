@@ -1,0 +1,2736 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Ateliê Fogagnoli — Confeitaria 3D</title>
+  <style>
+    :root {
+      --choc-dark: #3E2723;
+      --cocoa: #5D4037;
+      --caramel: #8D6E63;
+      --pink-pastel: #F8BBD0;
+      --pink-blush: #F48FB1;
+      --pink-vibrant: #D81B60;
+      --pink-vibrant-hover: #AD1457;
+      --cream-card: #FFF5F7;
+      --cream-soft: #FFF9FA;
+      --gold-accent: #FFD54F;
+      --success: #2E7D32;
+      --success-bg: #E8F5E9;
+      --danger: #C62828;
+      --danger-bg: #FFEBEE;
+      --shadow-soft: 0 10px 30px rgba(62, 39, 35, 0.22);
+      --shadow-card: 0 4px 14px rgba(93, 64, 55, 0.12);
+      --radius-lg: 18px;
+      --radius-md: 12px;
+      --radius-sm: 8px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: #FFF0F5;
+      color: var(--choc-dark);
+      user-select: none;
+    }
+
+    /* 3D Canvas */
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      cursor: grab;
+      touch-action: none;
+    }
+    #canvas-container:active {
+      cursor: grabbing;
+    }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      right: 14px;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 10px 18px;
+      background: linear-gradient(135deg, rgba(62, 39, 35, 0.94), rgba(93, 64, 55, 0.93));
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(248, 187, 208, 0.55);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      color: var(--cream-card);
+      flex-wrap: wrap;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-emblem {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      background: linear-gradient(145deg, var(--pink-pastel), var(--pink-blush));
+      border: 2px solid var(--cream-card);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(216, 27, 96, 0.35);
+      flex-shrink: 0;
+    }
+
+    .brand-title {
+      font-family: Georgia, 'Palatino Linotype', 'Book Antiqua', serif;
+      font-size: 1.32rem;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: var(--pink-pastel);
+      line-height: 1.1;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.3);
+    }
+
+    .brand-sub {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.8px;
+      color: #F48FB1;
+      opacity: 0.95;
+      margin-top: 2px;
+    }
+
+    .hud-stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 245, 247, 0.12);
+      border: 1px solid rgba(248, 187, 208, 0.35);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+    }
+
+    .stat-pill .stat-label {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: var(--pink-pastel);
+      opacity: 0.9;
+    }
+
+    .stat-pill .stat-value {
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 0.98rem;
+    }
+
+    .stat-pill.money-pill .stat-value {
+      color: #FFE082;
+    }
+
+    .stat-pill.pulse {
+      animation: pillPulse 0.45s ease;
+    }
+
+    @keyframes pillPulse {
+      0% { transform: scale(1); }
+      40% { transform: scale(1.08); background: rgba(244, 143, 177, 0.38); }
+      100% { transform: scale(1); }
+    }
+
+    .goal-pill {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 175px;
+      background: rgba(255, 245, 247, 0.12);
+      border: 1px solid rgba(248, 187, 208, 0.35);
+      padding: 6px 13px;
+      border-radius: 14px;
+    }
+
+    .goal-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      gap: 8px;
+    }
+
+    .goal-top span:first-child {
+      color: var(--pink-pastel);
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      font-size: 0.7rem;
+    }
+
+    .goal-top strong {
+      color: #fff;
+      font-size: 0.84rem;
+    }
+
+    .goal-bar-track {
+      width: 100%;
+      height: 7px;
+      background: rgba(62, 39, 35, 0.7);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(248, 187, 208, 0.25);
+    }
+
+    .goal-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-blush), var(--pink-vibrant), #FF80AB);
+      border-radius: 999px;
+      transition: width 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .hud-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .cam-btn, .audio-btn {
+      border: 1px solid rgba(248, 187, 208, 0.4);
+      background: rgba(255, 245, 247, 0.1);
+      color: var(--cream-card);
+      padding: 7px 12px;
+      border-radius: 10px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .cam-btn:hover, .audio-btn:hover {
+      background: rgba(248, 187, 208, 0.25);
+      transform: translateY(-1px);
+    }
+
+    .cam-btn.active {
+      background: var(--pink-vibrant);
+      border-color: var(--pink-pastel);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(216, 27, 96, 0.4);
+    }
+
+    /* Side Panel */
+    .side-panel {
+      position: fixed;
+      top: 94px;
+      right: 14px;
+      bottom: 14px;
+      width: 390px;
+      max-width: calc(100vw - 28px);
+      z-index: 18;
+      display: flex;
+      flex-direction: column;
+      background: rgba(255, 245, 247, 0.94);
+      backdrop-filter: blur(12px);
+      border: 2px solid var(--caramel);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-soft);
+      overflow: hidden;
+      transition: transform 0.3s ease;
+    }
+
+    .side-panel.collapsed {
+      transform: translateX(calc(100% + 20px));
+    }
+
+    .panel-toggle-fab {
+      position: fixed;
+      right: 16px;
+      bottom: 18px;
+      z-index: 22;
+      display: none;
+      align-items: center;
+      gap: 8px;
+      background: var(--pink-vibrant);
+      color: #fff;
+      border: 2px solid var(--cream-card);
+      border-radius: 999px;
+      padding: 11px 18px;
+      font-weight: 700;
+      font-size: 0.9rem;
+      box-shadow: var(--shadow-soft);
+      cursor: pointer;
+    }
+
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      background: var(--choc-dark);
+      padding: 6px;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .tab-btn {
+      position: relative;
+      border: none;
+      background: transparent;
+      color: var(--pink-pastel);
+      padding: 10px 6px;
+      border-radius: 12px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .tab-btn:hover {
+      background: rgba(248, 187, 208, 0.14);
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--pink-vibrant), #EC407A);
+      color: #fff;
+      box-shadow: 0 3px 10px rgba(216, 27, 96, 0.35);
+    }
+
+    .tab-badge {
+      background: #FFD54F;
+      color: var(--choc-dark);
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      line-height: 1.3;
+    }
+
+    .panel-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .panel-body::-webkit-scrollbar {
+      width: 6px;
+    }
+    .panel-body::-webkit-scrollbar-thumb {
+      background: var(--caramel);
+      border-radius: 999px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      padding-bottom: 4px;
+      border-bottom: 1.5px dashed rgba(141, 110, 99, 0.4);
+    }
+
+    .section-header h2 {
+      font-family: Georgia, serif;
+      font-size: 1.08rem;
+      color: var(--choc-dark);
+    }
+
+    .section-header span {
+      font-size: 0.76rem;
+      color: var(--cocoa);
+      font-weight: 600;
+    }
+
+    /* Cards */
+    .item-card {
+      background: #FFFFFF;
+      border: 1.5px solid rgba(141, 110, 99, 0.32);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      transition: border-color 0.2s ease, transform 0.15s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--pink-blush);
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .item-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 11px;
+      background: var(--cream-card);
+      border: 1.5px solid var(--pink-pastel);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .item-name {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--choc-dark);
+      line-height: 1.2;
+    }
+
+    .item-sub {
+      font-size: 0.76rem;
+      color: var(--caramel);
+      margin-top: 2px;
+      font-weight: 600;
+    }
+
+    .stock-badge {
+      background: var(--pink-pastel);
+      color: var(--choc-dark);
+      font-weight: 800;
+      font-size: 0.76rem;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* Buttons */
+    .btn {
+      border: none;
+      border-radius: var(--radius-sm);
+      font-weight: 700;
+      font-size: 0.82rem;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+
+    .btn:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--pink-vibrant);
+      color: #fff;
+      box-shadow: 0 3px 8px rgba(216, 27, 96, 0.25);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--pink-vibrant-hover);
+    }
+
+    .btn-cocoa {
+      background: var(--cocoa);
+      color: var(--cream-card);
+    }
+    .btn-cocoa:hover:not(:disabled) {
+      background: var(--choc-dark);
+    }
+
+    .btn-soft {
+      background: var(--pink-pastel);
+      color: var(--choc-dark);
+    }
+    .btn-soft:hover:not(:disabled) {
+      background: var(--pink-blush);
+      color: #fff;
+    }
+
+    .btn-outline-danger {
+      background: transparent;
+      border: 1.5px solid #E57373;
+      color: var(--danger);
+    }
+    .btn-outline-danger:hover:not(:disabled) {
+      background: var(--danger-bg);
+    }
+
+    .btn-group {
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Recipe chips */
+    .recipe-reqs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+    }
+
+    .req-chip {
+      font-size: 0.72rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .req-chip.ok {
+      background: var(--success-bg);
+      color: var(--success);
+      border-color: #A5D6A7;
+    }
+
+    .req-chip.missing {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border-color: #EF9A9A;
+    }
+
+    /* Active Cooking Banner */
+    .cooking-box {
+      background: linear-gradient(135deg, var(--choc-dark), var(--cocoa));
+      color: var(--cream-card);
+      border-radius: var(--radius-md);
+      padding: 13px;
+      border: 2px solid var(--pink-blush);
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .cooking-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .cooking-title {
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: var(--pink-pastel);
+    }
+
+    .cook-progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.16);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid rgba(248, 187, 208, 0.4);
+    }
+
+    .cook-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink-pastel), var(--pink-vibrant));
+      transition: width 0.08s linear;
+    }
+
+    .btn-stir {
+      width: 100%;
+      padding: 10px;
+      font-size: 0.92rem;
+      background: linear-gradient(135deg, var(--pink-vibrant), #EC407A);
+      color: #fff;
+      border: 1.5px solid var(--pink-pastel);
+      box-shadow: 0 4px 12px rgba(216, 27, 96, 0.45);
+    }
+    .btn-stir:hover {
+      background: linear-gradient(135deg, #EC407A, var(--pink-vibrant));
+    }
+
+    /* Customer Card */
+    .customer-card {
+      background: #FFFFFF;
+      border: 2px solid var(--pink-blush);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      box-shadow: var(--shadow-card);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+
+    .customer-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .customer-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, var(--pink-pastel), var(--pink-blush));
+      border: 2px solid var(--cocoa);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .customer-quote {
+      font-size: 0.78rem;
+      color: var(--cocoa);
+      font-style: italic;
+      margin-top: 2px;
+    }
+
+    .order-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      background: var(--cream-card);
+      padding: 10px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--pink-pastel);
+    }
+
+    .order-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+    }
+
+    .order-status {
+      font-size: 0.75rem;
+      font-weight: 800;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+    .order-status.ready {
+      background: var(--success-bg);
+      color: var(--success);
+    }
+    .order-status.need {
+      background: var(--danger-bg);
+      color: var(--danger);
+    }
+
+    .sweets-mini-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 7px;
+    }
+
+    .mini-stock-pill {
+      background: #fff;
+      border: 1px solid rgba(141, 110, 99, 0.3);
+      border-radius: 9px;
+      padding: 7px 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.77rem;
+      font-weight: 600;
+    }
+
+    .waiting-box {
+      text-align: center;
+      padding: 26px 14px;
+      background: #fff;
+      border-radius: var(--radius-md);
+      border: 1.5px dashed var(--caramel);
+      color: var(--cocoa);
+    }
+
+    .rescue-card {
+      background: #FFF3E0;
+      border: 1.5px solid #FFB74D;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.82rem;
+      color: var(--choc-dark);
+    }
+
+    /* Bottom-left Camera Hint */
+    .camera-hint {
+      position: fixed;
+      left: 16px;
+      bottom: 16px;
+      z-index: 15;
+      background: rgba(62, 39, 35, 0.82);
+      color: var(--pink-pastel);
+      border: 1px solid rgba(248, 187, 208, 0.35);
+      border-radius: 999px;
+      padding: 7px 14px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+
+    /* Toasts */
+    #toast-container {
+      position: fixed;
+      top: 94px;
+      left: 16px;
+      z-index: 30;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: 310px;
+      pointer-events: none;
+    }
+
+    .toast {
+      background: rgba(62, 39, 35, 0.95);
+      color: var(--cream-card);
+      border-left: 5px solid var(--pink-vibrant);
+      border-radius: 11px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      box-shadow: var(--shadow-soft);
+      animation: toastIn 0.28s cubic-bezier(0.22, 1, 0.36, 1), toastOut 0.3s ease 2.9s forwards;
+    }
+
+    .toast.success { border-left-color: #66BB6A; }
+    .toast.warn { border-left-color: #FFA726; }
+    .toast.pink { border-left-color: var(--pink-blush); }
+
+    @keyframes toastIn {
+      from { opacity: 0; transform: translateX(-20px) scale(0.96); }
+      to { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes toastOut {
+      from { opacity: 1; transform: translateX(0); }
+      to { opacity: 0; transform: translateX(-16px); }
+    }
+
+    /* Day Complete Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(62, 39, 35, 0.62);
+      backdrop-filter: blur(5px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      background: var(--cream-card);
+      border: 3px solid var(--pink-blush);
+      border-radius: 22px;
+      padding: 26px 24px;
+      max-width: 400px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 20px 50px rgba(62, 39, 35, 0.45);
+      animation: modalPop 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .modal-emoji {
+      font-size: 3rem;
+      margin-bottom: 6px;
+    }
+
+    .modal-card h3 {
+      font-family: Georgia, serif;
+      color: var(--choc-dark);
+      font-size: 1.45rem;
+      margin-bottom: 8px;
+    }
+
+    .modal-card p {
+      color: var(--cocoa);
+      font-size: 0.92rem;
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 900px) {
+      .hud-top {
+        padding: 8px 12px;
+        gap: 8px;
+      }
+      .brand-title { font-size: 1.08rem; }
+      .brand-sub { display: none; }
+      .side-panel {
+        top: auto;
+        bottom: 10px;
+        right: 10px;
+        left: 10px;
+        width: auto;
+        max-width: none;
+        height: 46vh;
+      }
+      .side-panel.collapsed {
+        transform: translateY(calc(100% + 20px));
+      }
+      .panel-toggle-fab {
+        display: inline-flex;
+      }
+      .camera-hint {
+        display: none;
+      }
+      #toast-container {
+        top: 120px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D Viewport -->
+  <div id="canvas-container" aria-label="Cenário 3D do Ateliê Fogagnoli"></div>
+
+  <!-- Top HUD -->
+  <header class="hud-top">
+    <div class="brand-block">
+      <div class="brand-emblem" aria-hidden="true">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+          <path d="M5 13C5 9.5 8 7 12 7C16 7 19 9.5 19 13H5Z" fill="#D81B60"/>
+          <path d="M6.5 13H17.5L16.2 20H7.8L6.5 13Z" fill="#5D4037"/>
+          <circle cx="12" cy="5.5" r="2" fill="#FFF5F7" stroke="#3E2723" stroke-width="1.3"/>
+          <path d="M8.5 16.5H15.5" stroke="#F8BBD0" stroke-width="1.4" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div>
+        <div class="brand-title">Ateliê Fogagnoli</div>
+        <div class="brand-sub">Confeitaria Artesanal 3D</div>
+      </div>
+    </div>
+
+    <div class="hud-stats">
+      <div class="stat-pill money-pill" id="pill-money">
+        <span class="stat-label">Caixa</span>
+        <span class="stat-value" id="hud-money">R$ 40,00</span>
+      </div>
+      <div class="stat-pill" id="pill-day">
+        <span class="stat-label">Dia</span>
+        <span class="stat-value" id="hud-day">1</span>
+      </div>
+      <div class="goal-pill">
+        <div class="goal-top">
+          <span>Meta do Dia</span>
+          <strong id="hud-goal-text">R$ 0,00 / R$ 40,00</strong>
+        </div>
+        <div class="goal-bar-track">
+          <div class="goal-bar-fill" id="hud-goal-bar"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="hud-controls">
+      <button class="cam-btn active" data-cam="overview" title="Visão Geral do Ateliê">🏠 Visão Geral</button>
+      <button class="cam-btn" data-cam="kitchen" title="Focar na Cozinha">👩‍🍳 Cozinha</button>
+      <button class="cam-btn" data-cam="counter" title="Focar no Balcão e Vitrine">🧁 Balcão</button>
+      <button class="audio-btn" id="btn-audio" title="Ativar ou silenciar efeitos sonoros">🔊 Som</button>
+    </div>
+  </header>
+
+  <!-- Toast Notifications -->
+  <div id="toast-container" aria-live="polite"></div>
+
+  <!-- Side Panel -->
+  <aside class="side-panel" id="side-panel">
+    <nav class="panel-tabs" role="tablist">
+      <button class="tab-btn active" data-tab="mercado" role="tab">🛒 Mercado</button>
+      <button class="tab-btn" data-tab="cozinha" role="tab">🥣 Cozinha <span class="tab-badge" id="badge-cooking" style="display:none">⏳</span></button>
+      <button class="tab-btn" data-tab="balcao" role="tab">🛎️ Balcão <span class="tab-badge" id="badge-customer" style="display:none">1</span></button>
+    </nav>
+    <div class="panel-body" id="panel-body"></div>
+  </aside>
+
+  <button class="panel-toggle-fab" id="panel-toggle-fab">📋 Abrir Painel</button>
+
+  <div class="camera-hint">🖱️ Arraste para girar • Scroll para zoom • Clique na aba para produzir e vender</div>
+
+  <!-- Day Complete Modal -->
+  <div class="modal-backdrop" id="day-modal">
+    <div class="modal-card">
+      <div class="modal-emoji">🎉🎂✨</div>
+      <h3 id="modal-title">Meta do Dia Batida!</h3>
+      <p id="modal-desc">Você arrasou nas vendas hoje no Ateliê Fogagnoli!</p>
+      <button class="btn btn-primary" id="btn-next-day" style="width:100%; padding:12px; font-size:0.98rem;">
+        Avançar para o Próximo Dia ➜
+      </button>
+    </div>
+  </div>
+
+  <!-- Three.js CDN (r128 UMD for universal local file:// and HTTP compatibility) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    if (typeof THREE === 'undefined') {
+      document.write('<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+  (() => {
+    'use strict';
+
+    // =========================================================================
+    // 1. CONFIGURAÇÃO E DADOS DO JOGO
+    // =========================================================================
+    const SALE_PRICE = 10.00;
+
+    const INGREDIENTS = [
+      { id: 'leite', name: 'Leite Condensado', price: 3.00, icon: '🥛', desc: 'Cremoso e essencial para brigadeiro e copo' },
+      { id: 'chocolate', name: 'Chocolate / Cacau', price: 3.00, icon: '🍫', desc: 'Cacau nobre 50% para caldas e recheios' },
+      { id: 'massa', name: 'Massa / Casquinha', price: 2.00, icon: '🥐', desc: 'Base crocante ou pão de ló fofinho' },
+      { id: 'morango', name: 'Morango / Creme', price: 3.00, icon: '🍓', desc: 'Morangos frescos e chantilly suave' },
+      { id: 'embalagem', name: 'Embalagens Personalizadas', price: 1.50, icon: '🎀', desc: 'Caixinhas e potes rosa com laço Fogagnoli' }
+    ];
+
+    const RECIPES = [
+      {
+        id: 'brigadeiro',
+        name: 'Caixinha de Brigadeiro',
+        subtitle: '4 brigadeiros artesanais na caixinha',
+        icon: '🍬',
+        prepSeconds: 5.5,
+        reqs: { leite: 1, chocolate: 1, embalagem: 1 }
+      },
+      {
+        id: 'copo',
+        name: 'Copo da Felicidade',
+        subtitle: 'Camadas de chocolate, creme e morango',
+        icon: '🍨',
+        prepSeconds: 6.5,
+        reqs: { leite: 1, chocolate: 1, morango: 1, embalagem: 1 }
+      },
+      {
+        id: 'bolo_pote',
+        name: 'Bolo de Pote',
+        subtitle: 'Massa fofinha, morango e cobertura de cacau',
+        icon: '🍰',
+        prepSeconds: 6.0,
+        reqs: { massa: 1, morango: 1, chocolate: 1, embalagem: 1 }
+      },
+      {
+        id: 'cone',
+        name: 'Cone Recheado',
+        subtitle: 'Casquinha banhada com recheio cremoso',
+        icon: '🍦',
+        prepSeconds: 5.5,
+        reqs: { massa: 1, leite: 1, chocolate: 1, embalagem: 1 }
+      }
+    ];
+
+    const CUSTOMER_PROFILES = [
+      { name: 'Beatriz', avatar: '👩🏽', quote: 'Adoro os docinhos do Ateliê Fogagnoli!' },
+      { name: 'Lucas', avatar: '👨🏻', quote: 'Vim buscar uma sobremesa especial.' },
+      { name: 'Mariana', avatar: '👩🏼', quote: 'Esse cheirinho de chocolate está irresistível!' },
+      { name: 'Gabriel', avatar: '👨🏾', quote: 'Quero surpreender alguém especial hoje.' },
+      { name: 'Sofia', avatar: '👩🏻', quote: 'A vitrine está linda demais!' },
+      { name: 'Rafael', avatar: '👨🏽', quote: 'Tudo aqui parece feito com muito carinho.' },
+      { name: 'Helena', avatar: '👵🏽', quote: 'Meus netos amam os doces daqui!' }
+    ];
+
+    const formatBRL = (val) => 'R$ ' + val.toFixed(2).replace('.', ',');
+    const getRecipeById = (id) => RECIPES.find(r => r.id === id);
+    const getIngredientById = (id) => INGREDIENTS.find(i => i.id === id);
+    const getRecipeCost = (recipe) => Object.entries(recipe.reqs).reduce((sum, [id, qty]) => sum + getIngredientById(id).price * qty, 0);
+
+    // =========================================================================
+    // 2. SISTEMA DE ÁUDIO (WEB AUDIO API SINTETIZADO)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.enabled = true;
+      }
+      ensure() {
+        if (!this.enabled) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return null;
+          this.ctx = new AudioCtx();
+        }
+        if (this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      }
+      tone(freq, type, duration, gainPeak = 0.14, delay = 0, slideTo = null) {
+        const ctx = this.ensure();
+        if (!ctx) return;
+        const now = ctx.currentTime + delay;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (slideTo) {
+          osc.frequency.exponentialRampToValueAtTime(slideTo, now + duration);
+        }
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+      playBuy() {
+        this.tone(520, 'triangle', 0.08, 0.14, 0, 680);
+        this.tone(780, 'sine', 0.11, 0.12, 0.06);
+      }
+      playStir() {
+        this.tone(240 + Math.random() * 80, 'sine', 0.07, 0.09, 0, 360);
+      }
+      playPrepComplete() {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((n, idx) => this.tone(n, 'triangle', 0.18, 0.13, idx * 0.07));
+      }
+      playCashRegister() {
+        // Mechanical click + double bright bell ("Ka-ching!")
+        this.tone(180, 'square', 0.05, 0.08, 0, 90);
+        this.tone(1318.5, 'sine', 0.25, 0.16, 0.06);
+        this.tone(1975.5, 'triangle', 0.35, 0.15, 0.12);
+        this.tone(2637.0, 'sine', 0.35, 0.09, 0.13);
+      }
+      playGoalComplete() {
+        const fanfare = [523.25, 659.25, 783.99, 1046.5, 1318.5];
+        fanfare.forEach((n, idx) => this.tone(n, 'triangle', 0.28, 0.15, idx * 0.09));
+      }
+      playDismiss() {
+        this.tone(320, 'sine', 0.12, 0.1, 0, 210);
+      }
+      playError() {
+        this.tone(210, 'sawtooth', 0.12, 0.07, 0, 160);
+      }
+    }
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 3. ESTADO DO JOGO
+    // =========================================================================
+    const gameState = {
+      money: 40.00,
+      day: 1,
+      dayRevenue: 0.00,
+      dayGoal: 40.00,
+      activeTab: 'mercado',
+      ingredients: {
+        leite: 0,
+        chocolate: 0,
+        massa: 0,
+        morango: 0,
+        embalagem: 0
+      },
+      sweets: {
+        brigadeiro: 0,
+        copo: 0,
+        bolo_pote: 0,
+        cone: 0
+      },
+      cooking: null, // { recipeId, progress (0..100), duration, stirBoostTimer }
+      customer: null, // { profile, items: { [recipeId]: qty }, totalUnits, state }
+      customerCooldown: 1.5,
+      dayGoalPendingModal: false
+    };
+
+    // =========================================================================
+    // 4. ELEMENTOS DOM & NOTIFICAÇÕES
+    // =========================================================================
+    const dom = {
+      hudMoney: document.getElementById('hud-money'),
+      hudDay: document.getElementById('hud-day'),
+      hudGoalText: document.getElementById('hud-goal-text'),
+      hudGoalBar: document.getElementById('hud-goal-bar'),
+      pillMoney: document.getElementById('pill-money'),
+      pillDay: document.getElementById('pill-day'),
+      panelBody: document.getElementById('panel-body'),
+      sidePanel: document.getElementById('side-panel'),
+      panelToggleFab: document.getElementById('panel-toggle-fab'),
+      badgeCooking: document.getElementById('badge-cooking'),
+      badgeCustomer: document.getElementById('badge-customer'),
+      toastContainer: document.getElementById('toast-container'),
+      dayModal: document.getElementById('day-modal'),
+      modalTitle: document.getElementById('modal-title'),
+      modalDesc: document.getElementById('modal-desc'),
+      btnNextDay: document.getElementById('btn-next-day'),
+      btnAudio: document.getElementById('btn-audio')
+    };
+
+    function showToast(message, type = 'pink') {
+      const el = document.createElement('div');
+      el.className = `toast ${type}`;
+      el.textContent = message;
+      dom.toastContainer.appendChild(el);
+      setTimeout(() => el.remove(), 3300);
+    }
+
+    function pulseElement(el) {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+    }
+
+    // =========================================================================
+    // 5. CENÁRIO 3D COMPLETO (THREE.JS)
+    // =========================================================================
+    const container3D = document.getElementById('canvas-container');
+    let scene, camera, renderer;
+    let chefGroup, chefLeftArm, chefRightArm, chefHead, spoonGroup;
+    let vitrineSlotsGroup;
+    let customer3D = null; // { group, leftLeg, rightLeg, rightArm, bag, phase, x, z, targetX, targetZ, walkPhase }
+    let steamParticles = [];
+    let celebrationParticles = [];
+    let stoveGlowMaterial;
+
+    // Camera Orbit + Presets
+    const CAM_PRESETS = {
+      overview: {
+        target: new THREE.Vector3(0.85, 1.35, 0.1),
+        radius: 9.4,
+        theta: 0.42,
+        phi: 1.04
+      },
+      kitchen: {
+        target: new THREE.Vector3(-2.35, 1.35, -1.05),
+        radius: 4.5,
+        theta: 0.35,
+        phi: 1.06
+      },
+      counter: {
+        target: new THREE.Vector3(1.55, 1.25, 0.75),
+        radius: 4.8,
+        theta: 0.65,
+        phi: 1.08
+      }
+    };
+
+    const camControl = {
+      currentTarget: CAM_PRESETS.overview.target.clone(),
+      desiredTarget: CAM_PRESETS.overview.target.clone(),
+      radius: CAM_PRESETS.overview.radius,
+      desiredRadius: CAM_PRESETS.overview.radius,
+      theta: CAM_PRESETS.overview.theta,
+      desiredTheta: CAM_PRESETS.overview.theta,
+      phi: CAM_PRESETS.overview.phi,
+      desiredPhi: CAM_PRESETS.overview.phi,
+      isDragging: false,
+      lastX: 0,
+      lastY: 0,
+      pinchDist: 0
+    };
+
+    // Texture Generators (100% procedural, sem imagens externas)
+    function makeCheckeredFloorTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 512;
+      const ctx = c.getContext('2d');
+      const tiles = 4;
+      const sz = c.width / tiles;
+      for (let y = 0; y < tiles; y++) {
+        for (let x = 0; x < tiles; x++) {
+          ctx.fillStyle = (x + y) % 2 === 0 ? '#FFF5F7' : '#D7CCC8';
+          ctx.fillRect(x * sz, y * sz, sz, sz);
+          ctx.strokeStyle = 'rgba(141,110,99,0.22)';
+          ctx.lineWidth = 4;
+          ctx.strokeRect(x * sz, y * sz, sz, sz);
+        }
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(5, 4);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeAwningTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512; c.height = 256;
+      const ctx = c.getContext('2d');
+      const stripes = 10;
+      const w = c.width / stripes;
+      for (let i = 0; i < stripes; i++) {
+        ctx.fillStyle = i % 2 === 0 ? '#F48FB1' : '#5D4037';
+        ctx.fillRect(i * w, 0, w + 1, c.height);
+      }
+      ctx.fillStyle = '#3E2723';
+      ctx.fillRect(0, c.height - 20, c.width, 20);
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function makeSignTexture(subtitle = 'CONFEITARIA ARTESANAL') {
+      const c = document.createElement('canvas');
+      c.width = 1024; c.height = 320;
+      const ctx = c.getContext('2d');
+
+      // Chocolate frame background
+      ctx.fillStyle = '#3E2723';
+      ctx.fillRect(0, 0, c.width, c.height);
+
+      // Cream & blush inner plaque
+      ctx.fillStyle = '#FFF5F7';
+      ctx.fillRect(22, 22, c.width - 44, c.height - 44);
+
+      ctx.strokeStyle = '#F48FB1';
+      ctx.lineWidth = 10;
+      ctx.strokeRect(36, 36, c.width - 72, c.height - 72);
+
+      // Decorative dots
+      ctx.fillStyle = '#D81B60';
+      [[66, 66], [c.width - 66, 66], [66, c.height - 66], [c.width - 66, c.height - 66]].forEach(([dx, dy]) => {
+        ctx.beginPath();
+        ctx.arc(dx, dy, 9, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Title
+      ctx.fillStyle = '#3E2723';
+      ctx.font = 'bold 104px Georgia, serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText('Ateliê Fogagnoli', c.width / 2, 138);
+
+      // Subtitle
+      ctx.fillStyle = '#D81B60';
+      ctx.font = 'bold 34px "Segoe UI", sans-serif';
+      ctx.fillText('★  ' + subtitle + '  ★', c.width / 2, 228);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.encoding = THREE.sRGBEncoding;
+      return tex;
+    }
+
+    function initThreeScene() {
+      scene = new THREE.Scene();
+      scene.background = new THREE.Color('#FBE9F0');
+      scene.fog = new THREE.Fog('#FBE9F0', 14, 28);
+
+      camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 60);
+
+      renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.shadowMap.enabled = true;
+      renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+      renderer.outputEncoding = THREE.sRGBEncoding;
+      container3D.appendChild(renderer.domElement);
+
+      // Warm Cozy Lighting
+      const hemi = new THREE.HemisphereLight('#FFF5F7', '#8D6E63', 0.82);
+      scene.add(hemi);
+
+      const dirLight = new THREE.DirectionalLight('#FFF3E0', 0.95);
+      dirLight.position.set(5.5, 9.5, 6.5);
+      dirLight.castShadow = true;
+      dirLight.shadow.mapSize.width = 2048;
+      dirLight.shadow.mapSize.height = 2048;
+      dirLight.shadow.camera.near = 1;
+      dirLight.shadow.camera.far = 24;
+      dirLight.shadow.camera.left = -7;
+      dirLight.shadow.camera.right = 7;
+      dirLight.shadow.camera.top = 7;
+      dirLight.shadow.camera.bottom = -7;
+      dirLight.shadow.bias = -0.0005;
+      scene.add(dirLight);
+
+      // Warm pendant lights
+      const kitchenLight = new THREE.PointLight('#FFCC80', 0.55, 8);
+      kitchenLight.position.set(-2.3, 3.1, -1.0);
+      scene.add(kitchenLight);
+
+      const counterLight = new THREE.PointLight('#FFD5E5', 0.6, 8);
+      counterLight.position.set(1.4, 3.1, 0.5);
+      scene.add(counterLight);
+
+      // Materials
+      const matChocDark = new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.65 });
+      const matCocoa = new THREE.MeshStandardMaterial({ color: '#5D4037', roughness: 0.6 });
+      const matCaramel = new THREE.MeshStandardMaterial({ color: '#8D6E63', roughness: 0.58 });
+      const matPinkWall = new THREE.MeshStandardMaterial({ color: '#F8BBD0', roughness: 0.85 });
+      const matPinkBlush = new THREE.MeshStandardMaterial({ color: '#F48FB1', roughness: 0.55 });
+      const matPinkVibrant = new THREE.MeshStandardMaterial({ color: '#D81B60', roughness: 0.45 });
+      const matCreamMarble = new THREE.MeshStandardMaterial({ color: '#FFF5F7', roughness: 0.28, metalness: 0.05 });
+      const matGlass = new THREE.MeshPhysicalMaterial({
+        color: '#FFFFFF',
+        transparent: true,
+        opacity: 0.26,
+        roughness: 0.08,
+        metalness: 0.05
+      });
+
+      // ---------------- ROOM ARCHITECTURE ----------------
+      const floor = new THREE.Mesh(
+        new THREE.PlaneGeometry(11.5, 9),
+        new THREE.MeshStandardMaterial({ map: makeCheckeredFloorTexture(), roughness: 0.72 })
+      );
+      floor.rotation.x = -Math.PI / 2;
+      floor.receiveShadow = true;
+      scene.add(floor);
+
+      // Outside sidewalk strip
+      const sidewalk = new THREE.Mesh(
+        new THREE.BoxGeometry(11.5, 0.1, 2.5),
+        new THREE.MeshStandardMaterial({ color: '#E0C9C4', roughness: 0.9 })
+      );
+      sidewalk.position.set(0, -0.04, 5.75);
+      sidewalk.receiveShadow = true;
+      scene.add(sidewalk);
+
+      // Back wall (z = -3.4)
+      const backWall = new THREE.Mesh(new THREE.BoxGeometry(11.2, 4.2, 0.25), matPinkWall);
+      backWall.position.set(0, 2.1, -3.4);
+      backWall.receiveShadow = true;
+      scene.add(backWall);
+
+      // Back wall chocolate wainscoting
+      const backWainscot = new THREE.Mesh(new THREE.BoxGeometry(11.2, 1.05, 0.29), matCocoa);
+      backWainscot.position.set(0, 0.525, -3.38);
+      backWainscot.receiveShadow = true;
+      scene.add(backWainscot);
+
+      // Left wall (x = -5.5)
+      const leftWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.2, 7.8), matPinkWall);
+      leftWall.position.set(-5.5, 2.1, 0.5);
+      leftWall.receiveShadow = true;
+      scene.add(leftWall);
+
+      const leftWainscot = new THREE.Mesh(new THREE.BoxGeometry(0.29, 1.05, 7.8), matCocoa);
+      leftWainscot.position.set(-5.48, 0.525, 0.5);
+      leftWainscot.receiveShadow = true;
+      scene.add(leftWainscot);
+
+      // Right storefront low wall + frame (with entrance door gap at z = 1.6..3.8, x = 5.4)
+      const rightFrontWall = new THREE.Mesh(new THREE.BoxGeometry(0.25, 4.2, 4.2), matPinkWall);
+      rightFrontWall.position.set(5.4, 2.1, -1.3);
+      rightFrontWall.receiveShadow = true;
+      scene.add(rightFrontWall);
+
+      const rightHeader = new THREE.Mesh(new THREE.BoxGeometry(0.28, 1.1, 3.6), matCocoa);
+      rightHeader.position.set(5.4, 3.65, 2.6);
+      scene.add(rightHeader);
+
+      // Front glass window frame (z = 4.4, left side)
+      const frontBase = new THREE.Mesh(new THREE.BoxGeometry(6.8, 0.85, 0.24), matCocoa);
+      frontBase.position.set(-2.0, 0.425, 4.35);
+      scene.add(frontBase);
+
+      const frontGlass = new THREE.Mesh(new THREE.BoxGeometry(6.6, 2.5, 0.06), matGlass);
+      frontGlass.position.set(-2.0, 2.1, 4.35);
+      scene.add(frontGlass);
+
+      // Pink & Brown Awning (Toldo) on storefront
+      const awning = new THREE.Mesh(
+        new THREE.BoxGeometry(7.4, 0.12, 1.35),
+        new THREE.MeshStandardMaterial({ map: makeAwningTexture(), roughness: 0.7 })
+      );
+      awning.position.set(-1.6, 3.25, 4.95);
+      awning.rotation.x = 0.28;
+      awning.castShadow = true;
+      scene.add(awning);
+
+      // Interior Decorative Sign "Ateliê Fogagnoli"
+      const signBoard = new THREE.Mesh(
+        new THREE.BoxGeometry(3.8, 1.18, 0.12),
+        new THREE.MeshStandardMaterial({ map: makeSignTexture('CONFEITARIA ARTESANAL'), roughness: 0.4 })
+      );
+      signBoard.position.set(-0.2, 3.0, -3.22);
+      signBoard.castShadow = true;
+      scene.add(signBoard);
+
+      // Facade Awning Sign
+      const facadeSign = new THREE.Mesh(
+        new THREE.BoxGeometry(3.2, 0.8, 0.12),
+        new THREE.MeshStandardMaterial({ map: makeSignTexture('DOCES & AFETO'), roughness: 0.45 })
+      );
+      facadeSign.position.set(-1.6, 3.9, 4.45);
+      scene.add(facadeSign);
+
+      // Hanging Pendant Lamps
+      function addPendantLamp(x, y, z) {
+        const cord = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 1.0, 8), matChocDark);
+        cord.position.set(x, y + 0.5, z);
+        scene.add(cord);
+
+        const shade = new THREE.Mesh(
+          new THREE.ConeGeometry(0.32, 0.28, 18, 1, true),
+          new THREE.MeshStandardMaterial({ color: '#F48FB1', side: THREE.DoubleSide, roughness: 0.4 })
+        );
+        shade.position.set(x, y, z);
+        shade.castShadow = true;
+        scene.add(shade);
+
+        const bulb = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 12, 12),
+          new THREE.MeshBasicMaterial({ color: '#FFF8E1' })
+        );
+        bulb.position.set(x, y - 0.08, z);
+        scene.add(bulb);
+      }
+      addPendantLamp(-2.3, 3.25, -1.2);
+      addPendantLamp(1.2, 3.25, 0.2);
+
+      // ---------------- KITCHEN ZONE (LEFT-BACK) ----------------
+      // Back kitchen counter
+      const kCounterBase = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.92, 1.05), matCocoa);
+      kCounterBase.position.set(-2.7, 0.46, -2.55);
+      kCounterBase.castShadow = true;
+      kCounterBase.receiveShadow = true;
+      scene.add(kCounterBase);
+
+      const kCounterTop = new THREE.Mesh(new THREE.BoxGeometry(4.32, 0.09, 1.15), matCreamMarble);
+      kCounterTop.position.set(-2.7, 0.96, -2.55);
+      kCounterTop.castShadow = true;
+      kCounterTop.receiveShadow = true;
+      scene.add(kCounterTop);
+
+      // Pink drawer fronts on kitchen counter
+      for (let i = 0; i < 3; i++) {
+        const drawer = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.32, 0.06), matPinkBlush);
+        drawer.position.set(-3.9 + i * 1.2, 0.65, -2.01);
+        scene.add(drawer);
+      }
+
+      // Stove (Fogão) at x = -1.6, z = -2.48
+      const stoveBody = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.95, 1.08), matChocDark);
+      stoveBody.position.set(-1.6, 0.475, -2.52);
+      stoveBody.castShadow = true;
+      scene.add(stoveBody);
+
+      const stoveGlass = new THREE.Mesh(
+        new THREE.BoxGeometry(0.86, 0.46, 0.06),
+        new THREE.MeshStandardMaterial({ color: '#212121', roughness: 0.2, metalness: 0.5 })
+      );
+      stoveGlass.position.set(-1.6, 0.45, -1.96);
+      scene.add(stoveGlass);
+
+      stoveGlowMaterial = new THREE.MeshBasicMaterial({ color: '#FF7043' });
+      const burnerRing = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.03, 10, 20), stoveGlowMaterial);
+      burnerRing.rotation.x = Math.PI / 2;
+      burnerRing.position.set(-1.6, 0.96, -2.42);
+      scene.add(burnerRing);
+
+      // Brigadeiro Pan (Panela) on the stove
+      const pan = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.28, 0.24, 0.22, 20),
+        new THREE.MeshStandardMaterial({ color: '#B0BEC5', metalness: 0.65, roughness: 0.25 })
+      );
+      pan.position.set(-1.6, 1.08, -2.42);
+      pan.castShadow = true;
+      scene.add(pan);
+
+      const brigadeiroMix = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.25, 0.25, 0.04, 18),
+        new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.22, metalness: 0.1 })
+      );
+      brigadeiroMix.position.set(-1.6, 1.17, -2.42);
+      scene.add(brigadeiroMix);
+
+      // Wooden spoon pivoting inside the pan
+      spoonGroup = new THREE.Group();
+      spoonGroup.position.set(-1.6, 1.2, -2.42);
+      const spoonHandle = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.02, 0.42, 8), matCaramel);
+      spoonHandle.position.set(0.08, 0.16, 0);
+      spoonHandle.rotation.z = -0.35;
+      spoonGroup.add(spoonHandle);
+      scene.add(spoonGroup);
+
+      // Wall Shelves with Jars & Boxes
+      for (let sy = 1.82; sy <= 2.38; sy += 0.56) {
+        const shelf = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.07, 0.42), matCaramel);
+        shelf.position.set(-3.3, sy, -3.12);
+        shelf.castShadow = true;
+        scene.add(shelf);
+      }
+
+      // Decorative Jars on Shelves
+      const jarColors = ['#3E2723', '#FFF5F7', '#F48FB1', '#D81B60', '#8D6E63'];
+      for (let j = 0; j < 5; j++) {
+        const jar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.11, 0.26, 14),
+          new THREE.MeshStandardMaterial({ color: jarColors[j], roughness: 0.35 })
+        );
+        jar.position.set(-4.2 + j * 0.45, 2.0, -3.1);
+        jar.castShadow = true;
+        scene.add(jar);
+
+        const lid = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.12, 0.05, 14), matPinkBlush);
+        lid.position.set(-4.2 + j * 0.45, 2.15, -3.1);
+        scene.add(lid);
+      }
+
+      // Stacked pink & brown gift boxes on top shelf
+      for (let b = 0; b < 3; b++) {
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.32, 0.16, 0.28),
+          b % 2 === 0 ? matPinkPastelMesh() : matCocoa
+        );
+        box.position.set(-3.9 + b * 0.5, 2.5, -3.1);
+        box.castShadow = true;
+        scene.add(box);
+      }
+      function matPinkPastelMesh() {
+        return new THREE.MeshStandardMaterial({ color: '#F8BBD0', roughness: 0.5 });
+      }
+
+      // Kitchen Side Prep Island
+      const islandBase = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.9, 0.95), matCocoa);
+      islandBase.position.set(-3.3, 0.45, -0.55);
+      islandBase.castShadow = true;
+      islandBase.receiveShadow = true;
+      scene.add(islandBase);
+
+      const islandTop = new THREE.Mesh(new THREE.BoxGeometry(2.35, 0.08, 1.08), matCreamMarble);
+      islandTop.position.set(-3.3, 0.94, -0.55);
+      islandTop.castShadow = true;
+      islandTop.receiveShadow = true;
+      scene.add(islandTop);
+
+      // Mixing bowl on island
+      const bowl = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.24, 0.15, 0.18, 16),
+        matPinkBlush
+      );
+      bowl.position.set(-3.4, 1.07, -0.55);
+      bowl.castShadow = true;
+      scene.add(bowl);
+
+      // ---------------- ANIMATED 3D CHEF (CONFEITEIRO) ----------------
+      chefGroup = new THREE.Group();
+      chefGroup.position.set(-2.05, 0, -1.78);
+      chefGroup.rotation.y = Math.PI * 0.85; // Facing stove
+
+      const skinMat = new THREE.MeshStandardMaterial({ color: '#F3C6A5', roughness: 0.6 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.7 });
+
+      // Legs
+      [-0.12, 0.12].forEach(lx => {
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.075, 0.65, 12), matChocDark);
+        leg.position.set(lx, 0.325, 0);
+        leg.castShadow = true;
+        chefGroup.add(leg);
+      });
+
+      // Torso (chocolate shirt + pink apron)
+      const chefTorso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 0.66, 16), matCocoa);
+      chefTorso.position.set(0, 0.95, 0);
+      chefTorso.castShadow = true;
+      chefGroup.add(chefTorso);
+
+      const apronFront = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.68, 0.06), matPinkBlush);
+      apronFront.position.set(0, 0.82, 0.23);
+      chefGroup.add(apronFront);
+
+      const apronPocket = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.16, 0.03), matPinkVibrant);
+      apronPocket.position.set(0, 0.72, 0.265);
+      chefGroup.add(apronPocket);
+
+      // Head + Chef Hat
+      chefHead = new THREE.Group();
+      chefHead.position.set(0, 1.48, 0);
+      const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.22, 18, 18), skinMat);
+      headMesh.castShadow = true;
+      chefHead.add(headMesh);
+
+      const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.23, 16, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), hairMat);
+      hairCap.position.y = 0.02;
+      hairCap.rotation.x = -0.2;
+      chefHead.add(hairCap);
+
+      // Eyes
+      [-0.08, 0.08].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.025, 8, 8), matChocDark);
+        eye.position.set(ex, 0.02, 0.2);
+        chefHead.add(eye);
+      });
+
+      // Chef toque hat
+      const hatBand = new THREE.Mesh(new THREE.CylinderGeometry(0.2, 0.19, 0.12, 16), matCreamMarble);
+      hatBand.position.y = 0.22;
+      chefHead.add(hatBand);
+
+      const hatPuff = new THREE.Mesh(new THREE.SphereGeometry(0.24, 16, 16), matCreamMarble);
+      hatPuff.scale.set(1, 0.75, 1);
+      hatPuff.position.y = 0.36;
+      hatPuff.castShadow = true;
+      chefHead.add(hatPuff);
+      chefGroup.add(chefHead);
+
+      // Arms
+      chefLeftArm = new THREE.Group();
+      chefLeftArm.position.set(-0.29, 1.18, 0);
+      const lArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.48, 10), matCocoa);
+      lArmMesh.position.y = -0.2;
+      chefLeftArm.add(lArmMesh);
+      chefGroup.add(chefLeftArm);
+
+      chefRightArm = new THREE.Group();
+      chefRightArm.position.set(0.29, 1.18, 0);
+      const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.055, 0.48, 10), matCocoa);
+      rArmMesh.position.y = -0.2;
+      chefRightArm.add(rArmMesh);
+      chefGroup.add(chefRightArm);
+
+      scene.add(chefGroup);
+
+      // ---------------- VITRINE DE VIDRO EXPOSITORA ----------------
+      // Positioned in center-front (x = 0.65, z = 0.35)
+      const vitrineBase = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.78, 1.05), matCocoa);
+      vitrineBase.position.set(0.65, 0.39, 0.35);
+      vitrineBase.castShadow = true;
+      vitrineBase.receiveShadow = true;
+      scene.add(vitrineBase);
+
+      const vitrineTrim = new THREE.Mesh(new THREE.BoxGeometry(2.36, 0.08, 1.1), matPinkBlush);
+      vitrineTrim.position.set(0.65, 0.78, 0.35);
+      scene.add(vitrineTrim);
+
+      // Glass enclosure
+      const vitrineGlass = new THREE.Mesh(new THREE.BoxGeometry(2.24, 1.05, 0.98), matGlass);
+      vitrineGlass.position.set(0.65, 1.32, 0.35);
+      vitrineGlass.renderOrder = 2;
+      scene.add(vitrineGlass);
+
+      const vitrineLight = new THREE.PointLight('#FFF5F7', 0.45, 3);
+      vitrineLight.position.set(0.65, 1.72, 0.35);
+      scene.add(vitrineLight);
+
+      // Chocolate frame corner pillars for vitrine
+      [[-0.46, -0.14], [1.76, -0.14], [-0.46, 0.84], [1.76, 0.84]].forEach(([px, pz]) => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.08, 0.06), matChocDark);
+        post.position.set(px, 1.33, pz);
+        scene.add(post);
+      });
+
+      const vitrineTopCap = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.07, 1.06), matChocDark);
+      vitrineTopCap.position.set(0.65, 1.86, 0.35);
+      vitrineTopCap.castShadow = true;
+      scene.add(vitrineTopCap);
+
+      // Interior display shelves (lower y=0.88, upper y=1.34)
+      const shelfLower = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.04, 0.88), matCreamMarble);
+      shelfLower.position.set(0.65, 0.84, 0.35);
+      scene.add(shelfLower);
+
+      const shelfUpper = new THREE.Mesh(new THREE.BoxGeometry(2.14, 0.04, 0.78), matGlass);
+      shelfUpper.position.set(0.65, 1.32, 0.35);
+      scene.add(shelfUpper);
+
+      // Group holding dynamic 3D sweets inside the vitrine
+      vitrineSlotsGroup = new THREE.Group();
+      scene.add(vitrineSlotsGroup);
+
+      // ---------------- COUNTER & CASH REGISTER (BALCÃO) ----------------
+      const counterBase = new THREE.Mesh(new THREE.BoxGeometry(1.75, 0.96, 1.05), matCocoa);
+      counterBase.position.set(2.7, 0.48, 0.35);
+      counterBase.castShadow = true;
+      counterBase.receiveShadow = true;
+      scene.add(counterBase);
+
+      const counterFrontDeco = new THREE.Mesh(new THREE.BoxGeometry(1.45, 0.58, 0.05), matPinkPastelMesh());
+      counterFrontDeco.position.set(2.7, 0.48, 0.88);
+      scene.add(counterFrontDeco);
+
+      const counterTop = new THREE.Mesh(new THREE.BoxGeometry(1.88, 0.09, 1.18), matCreamMarble);
+      counterTop.position.set(2.7, 1.0, 0.35);
+      counterTop.castShadow = true;
+      counterTop.receiveShadow = true;
+      scene.add(counterTop);
+
+      // Cash Register (Caixa Registradora)
+      const regGroup = new THREE.Group();
+      regGroup.position.set(2.7, 1.05, 0.28);
+      const regBase = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.14, 0.44), matChocDark);
+      regBase.position.y = 0.07;
+      regBase.castShadow = true;
+      regGroup.add(regBase);
+
+      const regBody = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.24, 0.34), matPinkBlush);
+      regBody.position.set(0, 0.24, -0.02);
+      regBody.castShadow = true;
+      regGroup.add(regBody);
+
+      const regScreen = new THREE.Mesh(
+        new THREE.BoxGeometry(0.32, 0.15, 0.04),
+        new THREE.MeshBasicMaterial({ color: '#FFF5F7' })
+      );
+      regScreen.position.set(0, 0.42, -0.1);
+      regGroup.add(regScreen);
+      scene.add(regGroup);
+
+      // Cozy Cafe Table & Chairs (ambiance on front-left)
+      const tableTop = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.58, 0.06, 24), matCreamMarble);
+      tableTop.position.set(-2.9, 0.78, 2.35);
+      tableTop.castShadow = true;
+      scene.add(tableTop);
+
+      const tableLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.12, 0.78, 12), matChocDark);
+      tableLeg.position.set(-2.9, 0.39, 2.35);
+      scene.add(tableLeg);
+
+      [-0.85, 0.85].forEach(cx => {
+        const chairSeat = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.22, 0.06, 16), matPinkBlush);
+        chairSeat.position.set(-2.9 + cx, 0.46, 2.35);
+        chairSeat.castShadow = true;
+        scene.add(chairSeat);
+
+        const chairLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.08, 0.46, 10), matChocDark);
+        chairLeg.position.set(-2.9 + cx, 0.23, 2.35);
+        scene.add(chairLeg);
+      });
+
+      // Potted decorative plant near door
+      const pot = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.18, 0.36, 14), matCaramel);
+      pot.position.set(4.5, 0.18, -0.5);
+      pot.castShadow = true;
+      scene.add(pot);
+
+      const foliage = new THREE.Mesh(
+        new THREE.DodecahedronGeometry(0.34, 1),
+        new THREE.MeshStandardMaterial({ color: '#66BB6A', roughness: 0.75 })
+      );
+      foliage.position.set(4.5, 0.54, -0.5);
+      foliage.castShadow = true;
+      scene.add(foliage);
+
+      // Resize handler
+      window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+      });
+
+      setupCameraInputs();
+    }
+
+    // ---------------- MODELOS 3D DISTINTOS PARA OS 4 DOCES ----------------
+    function createSweet3DMesh(type) {
+      const g = new THREE.Group();
+
+      if (type === 'brigadeiro') {
+        // Caixinha rosa e marrom com 4 brigadeiros visíveis
+        const box = new THREE.Mesh(
+          new THREE.BoxGeometry(0.28, 0.07, 0.28),
+          new THREE.MeshStandardMaterial({ color: '#F8BBD0', roughness: 0.5 })
+        );
+        box.position.y = 0.035;
+        box.castShadow = true;
+        g.add(box);
+
+        const ribbon = new THREE.Mesh(
+          new THREE.BoxGeometry(0.29, 0.03, 0.045),
+          new THREE.MeshStandardMaterial({ color: '#5D4037', roughness: 0.5 })
+        );
+        ribbon.position.y = 0.04;
+        g.add(ribbon);
+
+        const chocMat = new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.35 });
+        const cupMat = new THREE.MeshStandardMaterial({ color: '#F48FB1', roughness: 0.6 });
+        [[-0.06, -0.06], [0.06, -0.06], [-0.06, 0.06], [0.06, 0.06]].forEach(([bx, bz]) => {
+          const cup = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.038, 0.035, 10), cupMat);
+          cup.position.set(bx, 0.08, bz);
+          g.add(cup);
+
+          const ball = new THREE.Mesh(new THREE.SphereGeometry(0.045, 12, 12), chocMat);
+          ball.position.set(bx, 0.11, bz);
+          g.add(ball);
+        });
+      } else if (type === 'copo') {
+        // Copo da Felicidade em camadas + morango no topo
+        const layer1 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.085, 0.065, 0.08, 14),
+          new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.35 })
+        );
+        layer1.position.y = 0.04;
+        g.add(layer1);
+
+        const layer2 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.098, 0.085, 0.08, 14),
+          new THREE.MeshStandardMaterial({ color: '#FFF5F7', roughness: 0.4 })
+        );
+        layer2.position.y = 0.12;
+        g.add(layer2);
+
+        const layer3 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.11, 0.098, 0.08, 14),
+          new THREE.MeshStandardMaterial({ color: '#F48FB1', roughness: 0.4 })
+        );
+        layer3.position.y = 0.2;
+        g.add(layer3);
+
+        const topChoc = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 12, 10, 0, Math.PI * 2, 0, Math.PI * 0.5),
+          new THREE.MeshStandardMaterial({ color: '#5D4037', roughness: 0.3 })
+        );
+        topChoc.position.y = 0.24;
+        g.add(topChoc);
+
+        const berry = new THREE.Mesh(
+          new THREE.ConeGeometry(0.038, 0.065, 10),
+          new THREE.MeshStandardMaterial({ color: '#D81B60', roughness: 0.4 })
+        );
+        berry.rotation.x = Math.PI;
+        berry.position.y = 0.33;
+        g.add(berry);
+      } else if (type === 'bolo_pote') {
+        // Bolo de Pote com camadas e tampa rosa vibrante
+        const c1 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.105, 0.105, 0.07, 16),
+          new THREE.MeshStandardMaterial({ color: '#8D6E63', roughness: 0.65 })
+        );
+        c1.position.y = 0.035;
+        g.add(c1);
+
+        const c2 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.106, 0.106, 0.06, 16),
+          new THREE.MeshStandardMaterial({ color: '#F48FB1', roughness: 0.4 })
+        );
+        c2.position.y = 0.1;
+        g.add(c2);
+
+        const c3 = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.105, 0.105, 0.065, 16),
+          new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.35 })
+        );
+        c3.position.y = 0.16;
+        g.add(c3);
+
+        const lid = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.114, 0.114, 0.04, 16),
+          new THREE.MeshStandardMaterial({ color: '#D81B60', roughness: 0.35 })
+        );
+        lid.position.y = 0.21;
+        g.add(lid);
+      } else if (type === 'cone') {
+        // Cone Recheado invertido em suportezinho ou inclinado elegante
+        const holder = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.06, 0.075, 0.04, 12),
+          new THREE.MeshStandardMaterial({ color: '#F8BBD0', roughness: 0.5 })
+        );
+        holder.position.y = 0.02;
+        g.add(holder);
+
+        const wafer = new THREE.Mesh(
+          new THREE.ConeGeometry(0.085, 0.24, 14),
+          new THREE.MeshStandardMaterial({ color: '#C68B59', roughness: 0.7 })
+        );
+        wafer.rotation.x = Math.PI;
+        wafer.position.y = 0.15;
+        g.add(wafer);
+
+        const dip = new THREE.Mesh(
+          new THREE.SphereGeometry(0.09, 14, 14),
+          new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.25 })
+        );
+        dip.position.y = 0.27;
+        g.add(dip);
+
+        const swirl = new THREE.Mesh(
+          new THREE.SphereGeometry(0.055, 10, 10),
+          new THREE.MeshStandardMaterial({ color: '#F48FB1', roughness: 0.4 })
+        );
+        swirl.position.y = 0.34;
+        g.add(swirl);
+      }
+
+      return g;
+    }
+
+    function syncVitrine3D() {
+      if (!vitrineSlotsGroup) return;
+      while (vitrineSlotsGroup.children.length > 0) {
+        vitrineSlotsGroup.remove(vitrineSlotsGroup.children[0]);
+      }
+
+      // 4 zones in the vitrine (2 on upper shelf, 2 on lower shelf)
+      const zones = {
+        brigadeiro: { baseX: -0.15, baseY: 1.34, baseZ: 0.22 },
+        copo:       { baseX:  0.85, baseY: 1.34, baseZ: 0.22 },
+        bolo_pote:  { baseX: -0.15, baseY: 0.86, baseZ: 0.24 },
+        cone:       { baseX:  0.85, baseY: 0.86, baseZ: 0.24 }
+      };
+
+      Object.entries(gameState.sweets).forEach(([type, count]) => {
+        const visibleCount = Math.min(count, 6);
+        const zone = zones[type];
+        for (let i = 0; i < visibleCount; i++) {
+          const col = i % 3;
+          const row = Math.floor(i / 3);
+          const mesh = createSweet3DMesh(type);
+          mesh.position.set(
+            zone.baseX + col * 0.3,
+            zone.baseY,
+            zone.baseZ + row * 0.28
+          );
+          vitrineSlotsGroup.add(mesh);
+        }
+      });
+    }
+
+    // ---------------- CLIENTE 3D ----------------
+    function spawnCustomer3D() {
+      if (customer3D) {
+        scene.remove(customer3D.group);
+      }
+
+      const shirtColors = ['#D81B60', '#8D6E63', '#F48FB1', '#5D4037', '#EC407A', '#795548'];
+      const skinColors = ['#F5CBA7', '#E0AC69', '#8D5524', '#FAD7A0'];
+      const hairColors = ['#3E2723', '#5D4037', '#212121', '#A1887F'];
+
+      const shirtColor = shirtColors[Math.floor(Math.random() * shirtColors.length)];
+      const skinColor = skinColors[Math.floor(Math.random() * skinColors.length)];
+      const hairColor = hairColors[Math.floor(Math.random() * hairColors.length)];
+
+      const g = new THREE.Group();
+      const shirtMat = new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.65 });
+      const pantsMat = new THREE.MeshStandardMaterial({ color: '#3E2723', roughness: 0.75 });
+      const skinMat = new THREE.MeshStandardMaterial({ color: skinColor, roughness: 0.6 });
+      const hairMat = new THREE.MeshStandardMaterial({ color: hairColor, roughness: 0.7 });
+
+      const leftLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 10), pantsMat);
+      leftLeg.position.set(-0.11, 0.325, 0);
+      leftLeg.castShadow = true;
+      g.add(leftLeg);
+
+      const rightLeg = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.07, 0.65, 10), pantsMat);
+      rightLeg.position.set(0.11, 0.325, 0);
+      rightLeg.castShadow = true;
+      g.add(rightLeg);
+
+      const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.24, 0.65, 14), shirtMat);
+      torso.position.y = 0.94;
+      torso.castShadow = true;
+      g.add(torso);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), skinMat);
+      head.position.y = 1.47;
+      head.castShadow = true;
+      g.add(head);
+
+      const hair = new THREE.Mesh(new THREE.SphereGeometry(0.22, 14, 12, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+      hair.position.set(0, 1.5, -0.02);
+      hair.rotation.x = -0.25;
+      g.add(hair);
+
+      [-0.07, 0.07].forEach(ex => {
+        const eye = new THREE.Mesh(new THREE.SphereGeometry(0.023, 8, 8), new THREE.MeshBasicMaterial({ color: '#212121' }));
+        eye.position.set(ex, 1.48, 0.19);
+        g.add(eye);
+      });
+
+      const rightArm = new THREE.Group();
+      rightArm.position.set(0.27, 1.15, 0);
+      const rArmMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.45, 10), shirtMat);
+      rArmMesh.position.y = -0.2;
+      rightArm.add(rArmMesh);
+
+      // Gift bag (hidden until order is delivered)
+      const bag = new THREE.Mesh(
+        new THREE.BoxGeometry(0.22, 0.24, 0.14),
+        new THREE.MeshStandardMaterial({ color: '#F8BBD0', roughness: 0.5 })
+      );
+      bag.position.set(0, -0.45, 0.08);
+      bag.visible = false;
+      rightArm.add(bag);
+      g.add(rightArm);
+
+      const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.055, 0.45, 10), shirtMat);
+      leftArm.position.set(-0.27, 0.95, 0);
+      g.add(leftArm);
+
+      // Start at shop entrance
+      g.position.set(4.8, 0, 2.75);
+      scene.add(g);
+
+      customer3D = {
+        group: g,
+        leftLeg,
+        rightLeg,
+        rightArm,
+        bag,
+        phase: 'entering',
+        targetX: 2.55,
+        targetZ: 1.72,
+        walkPhase: 0
+      };
+    }
+
+    function dismissCustomer3D(happy) {
+      if (!customer3D) return;
+      customer3D.phase = happy ? 'leaving_happy' : 'leaving_sad';
+      customer3D.targetX = 5.4;
+      customer3D.targetZ = 2.85;
+      if (happy) {
+        customer3D.bag.visible = true;
+        spawnCelebrationBurst(2.55, 1.65, 1.25);
+      }
+    }
+
+    // ---------------- PARTÍCULAS ----------------
+    function spawnSteamParticle() {
+      const p = new THREE.Mesh(
+        new THREE.SphereGeometry(0.05 + Math.random() * 0.04, 8, 8),
+        new THREE.MeshBasicMaterial({ color: '#FFF5F7', transparent: true, opacity: 0.55 })
+      );
+      p.position.set(-1.6 + (Math.random() - 0.5) * 0.25, 1.25, -2.42 + (Math.random() - 0.5) * 0.25);
+      scene.add(p);
+      steamParticles.push({ mesh: p, life: 1.0, speedY: 0.55 + Math.random() * 0.3 });
+    }
+
+    function spawnCelebrationBurst(x, y, z) {
+      const colors = ['#D81B60', '#F48FB1', '#FFD54F', '#FFF5F7'];
+      for (let i = 0; i < 14; i++) {
+        const p = new THREE.Mesh(
+          new THREE.SphereGeometry(0.045, 8, 8),
+          new THREE.MeshBasicMaterial({ color: colors[i % colors.length], transparent: true, opacity: 1 })
+        );
+        p.position.set(x, y, z);
+        scene.add(p);
+        celebrationParticles.push({
+          mesh: p,
+          vx: (Math.random() - 0.5) * 2.2,
+          vy: 1.5 + Math.random() * 1.8,
+          vz: (Math.random() - 0.5) * 2.2,
+          life: 1.0
+        });
+      }
+    }
+
+    // ---------------- CONTROLES DE CÂMERA ----------------
+    function setCameraPreset(presetName) {
+      const p = CAM_PRESETS[presetName];
+      if (!p) return;
+      camControl.desiredTarget.copy(p.target);
+      camControl.desiredRadius = p.radius;
+      camControl.desiredTheta = p.theta;
+      camControl.desiredPhi = p.phi;
+
+      document.querySelectorAll('.cam-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.cam === presetName);
+      });
+    }
+
+    function setupCameraInputs() {
+      const el = renderer.domElement;
+
+      el.addEventListener('pointerdown', (e) => {
+        camControl.isDragging = true;
+        camControl.lastX = e.clientX;
+        camControl.lastY = e.clientY;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!camControl.isDragging) return;
+        const dx = e.clientX - camControl.lastX;
+        const dy = e.clientY - camControl.lastY;
+        camControl.lastX = e.clientX;
+        camControl.lastY = e.clientY;
+
+        camControl.desiredTheta -= dx * 0.0065;
+        camControl.desiredPhi = Math.max(0.45, Math.min(1.42, camControl.desiredPhi - dy * 0.0055));
+      });
+
+      window.addEventListener('pointerup', () => {
+        camControl.isDragging = false;
+      });
+
+      el.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        camControl.desiredRadius = Math.max(3.2, Math.min(13.5, camControl.desiredRadius + e.deltaY * 0.0055));
+      }, { passive: false });
+
+      // Touch pinch zoom
+      el.addEventListener('touchstart', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          camControl.pinchDist = Math.hypot(dx, dy);
+        }
+      }, { passive: true });
+
+      el.addEventListener('touchmove', (e) => {
+        if (e.touches.length === 2) {
+          const dx = e.touches[0].clientX - e.touches[1].clientX;
+          const dy = e.touches[0].clientY - e.touches[1].clientY;
+          const dist = Math.hypot(dx, dy);
+          const diff = camControl.pinchDist - dist;
+          camControl.pinchDist = dist;
+          camControl.desiredRadius = Math.max(3.2, Math.min(13.5, camControl.desiredRadius + diff * 0.015));
+        }
+      }, { passive: true });
+    }
+
+    // =========================================================================
+    // 6. MECÂNICAS DO JOGO (MERCADO, COZINHA, BALCÃO, ECONOMIA)
+    // =========================================================================
+    function buyIngredient(id, qty = 1) {
+      const ing = getIngredientById(id);
+      if (!ing) return;
+      const totalCost = ing.price * qty;
+      if (gameState.money < totalCost - 0.001) {
+        sfx.playError();
+        showToast('Saldo insuficiente no caixa!', 'warn');
+        return;
+      }
+      gameState.money = Math.round((gameState.money - totalCost) * 100) / 100;
+      gameState.ingredients[id] += qty;
+      sfx.playBuy();
+      pulseElement(dom.pillMoney);
+      showToast(`Comprou ${qty}x ${ing.name} (-${formatBRL(totalCost)})`, 'pink');
+      updateUI();
+    }
+
+    function canCraftRecipe(recipe) {
+      return Object.entries(recipe.reqs).every(([id, qty]) => gameState.ingredients[id] >= qty);
+    }
+
+    function startCooking(recipeId) {
+      if (gameState.cooking) {
+        sfx.playError();
+        showToast('A panela já está em uso! Mexa rápido para terminar.', 'warn');
+        return;
+      }
+      const recipe = getRecipeById(recipeId);
+      if (!recipe || !canCraftRecipe(recipe)) {
+        sfx.playError();
+        showToast('Ingredientes insuficientes para esta receita!', 'warn');
+        return;
+      }
+
+      // Consume ingredients
+      Object.entries(recipe.reqs).forEach(([id, qty]) => {
+        gameState.ingredients[id] -= qty;
+      });
+
+      gameState.cooking = {
+        recipeId,
+        progress: 0,
+        duration: recipe.prepSeconds,
+        stirBoostTimer: 0
+      };
+
+      sfx.playStir();
+      showToast(`Preparando ${recipe.name}... Clique em "Mexer Rápido"!`, 'pink');
+      updateUI();
+    }
+
+    function stirFaster() {
+      if (!gameState.cooking) return;
+      gameState.cooking.progress = Math.min(100, gameState.cooking.progress + 17);
+      gameState.cooking.stirBoostTimer = 0.38;
+      sfx.playStir();
+      spawnSteamParticle();
+      if (gameState.cooking.progress >= 100) {
+        completeCooking();
+      } else {
+        updateCookingBarDOM();
+      }
+    }
+
+    function completeCooking() {
+      if (!gameState.cooking) return;
+      const recipe = getRecipeById(gameState.cooking.recipeId);
+      gameState.sweets[recipe.id] += 1;
+      gameState.cooking = null;
+
+      sfx.playPrepComplete();
+      syncVitrine3D();
+      spawnCelebrationBurst(-1.6, 1.5, -2.4);
+      showToast(`${recipe.icon} ${recipe.name} pronto e exposto na vitrine!`, 'success');
+      updateUI();
+    }
+
+    function spawnCustomerOrder() {
+      const profile = CUSTOMER_PROFILES[Math.floor(Math.random() * CUSTOMER_PROFILES.length)];
+      const totalUnits = 1 + Math.floor(Math.random() * 3); // 1 a 3 unidades
+      const items = {};
+
+      for (let i = 0; i < totalUnits; i++) {
+        const r = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+        items[r.id] = (items[r.id] || 0) + 1;
+      }
+
+      gameState.customer = {
+        profile,
+        items,
+        totalUnits
+      };
+
+      spawnCustomer3D();
+      updateUI();
+    }
+
+    function canFulfillOrder(customer) {
+      if (!customer) return false;
+      return Object.entries(customer.items).every(([id, qty]) => gameState.sweets[id] >= qty);
+    }
+
+    function deliverOrder() {
+      const cust = gameState.customer;
+      if (!cust || !canFulfillOrder(cust)) {
+        sfx.playError();
+        showToast('Você ainda não tem todos os doces pedidos na vitrine!', 'warn');
+        return;
+      }
+
+      // Deduct sweets
+      Object.entries(cust.items).forEach(([id, qty]) => {
+        gameState.sweets[id] -= qty;
+      });
+
+      const earned = cust.totalUnits * SALE_PRICE;
+      gameState.money = Math.round((gameState.money + earned) * 100) / 100;
+      gameState.dayRevenue = Math.round((gameState.dayRevenue + earned) * 100) / 100;
+
+      sfx.playCashRegister();
+      pulseElement(dom.pillMoney);
+      syncVitrine3D();
+      dismissCustomer3D(true);
+
+      showToast(`Venda realizada para ${cust.profile.name}! +${formatBRL(earned)}`, 'success');
+      gameState.customer = null;
+      gameState.customerCooldown = 2.4;
+
+      if (gameState.dayRevenue >= gameState.dayGoal && !gameState.dayGoalPendingModal) {
+        gameState.dayGoalPendingModal = true;
+        setTimeout(() => openDayCompleteModal(), 550);
+      }
+
+      updateUI();
+    }
+
+    function dismissCustomer() {
+      if (!gameState.customer) return;
+      const name = gameState.customer.profile.name;
+      sfx.playDismiss();
+      dismissCustomer3D(false);
+      gameState.customer = null;
+      gameState.customerCooldown = 2.0;
+      showToast(`Você dispensou ${name}. Outro cliente chegará em breve.`, 'warn');
+      updateUI();
+    }
+
+    function openDayCompleteModal() {
+      sfx.playGoalComplete();
+      const nextDay = gameState.day + 1;
+      const nextGoal = 40 + (nextDay - 1) * 20;
+      dom.modalTitle.textContent = `Meta do Dia ${gameState.day} Batida!`;
+      dom.modalDesc.textContent = `Você faturou ${formatBRL(gameState.dayRevenue)} hoje! No Dia ${nextDay}, sua nova meta será de ${formatBRL(nextGoal)}.`;
+      dom.dayModal.classList.add('open');
+    }
+
+    function advanceToNextDay() {
+      gameState.day += 1;
+      gameState.dayRevenue = 0;
+      gameState.dayGoal = 40 + (gameState.day - 1) * 20;
+      gameState.dayGoalPendingModal = false;
+      dom.dayModal.classList.remove('open');
+      pulseElement(dom.pillDay);
+      showToast(`Dia ${gameState.day} iniciado! Nova meta: ${formatBRL(gameState.dayGoal)}`, 'pink');
+      updateUI();
+    }
+
+    function isPlayerSoftLocked() {
+      const totalSweets = Object.values(gameState.sweets).reduce((a, b) => a + b, 0);
+      if (totalSweets > 0 || gameState.cooking) return false;
+      const canCraftAny = RECIPES.some(r => canCraftRecipe(r));
+      if (canCraftAny) return false;
+      // Check if player can afford the missing ingredients of the cheapest recipe (Brigadeiro: R$ 7,50)
+      const brig = getRecipeById('brigadeiro');
+      let neededCash = 0;
+      Object.entries(brig.reqs).forEach(([id, reqQty]) => {
+        const missing = Math.max(0, reqQty - gameState.ingredients[id]);
+        neededCash += missing * getIngredientById(id).price;
+      });
+      return gameState.money < neededCash - 0.001;
+    }
+
+    function claimEmergencyRescue() {
+      gameState.money = Math.round((gameState.money + 20.00) * 100) / 100;
+      sfx.playCashRegister();
+      pulseElement(dom.pillMoney);
+      showToast('Apoio da Vó Fogagnoli recebido: +R$ 20,00 no caixa!', 'success');
+      updateUI();
+    }
+
+    // =========================================================================
+    // 7. RENDERIZAÇÃO DA INTERFACE (UI)
+    // =========================================================================
+    function updateHUD() {
+      dom.hudMoney.textContent = formatBRL(gameState.money);
+      dom.hudDay.textContent = String(gameState.day);
+      dom.hudGoalText.textContent = `${formatBRL(gameState.dayRevenue)} / ${formatBRL(gameState.dayGoal)}`;
+      const pct = Math.min(100, (gameState.dayRevenue / gameState.dayGoal) * 100);
+      dom.hudGoalBar.style.width = `${pct}%`;
+
+      dom.badgeCooking.style.display = gameState.cooking ? 'inline-block' : 'none';
+      dom.badgeCustomer.style.display = gameState.customer ? 'inline-block' : 'none';
+    }
+
+    function updateCookingBarDOM() {
+      const fill = document.getElementById('cook-fill');
+      const pctTxt = document.getElementById('cook-pct');
+      if (fill && pctTxt && gameState.cooking) {
+        const pct = Math.min(100, Math.round(gameState.cooking.progress));
+        fill.style.width = pct + '%';
+        pctTxt.textContent = pct + '%';
+      }
+    }
+
+    function renderMercadoTab() {
+      let html = `
+        <div class="section-header">
+          <h2>Mercado de Insumos</h2>
+          <span>Compre para produzir</span>
+        </div>
+      `;
+
+      if (isPlayerSoftLocked()) {
+        html += `
+          <div class="rescue-card">
+            <strong>💡 Caixa baixo para completar receitas!</strong>
+            <span>Você ficou sem doces prontos e sem saldo para fechar os ingredientes.</span>
+            <button class="btn btn-primary" data-action="rescue">💖 Receber Ajuda da Família (+R$ 20,00)</button>
+          </div>
+        `;
+      }
+
+      INGREDIENTS.forEach(ing => {
+        const qty = gameState.ingredients[ing.id];
+        const canBuy1 = gameState.money >= ing.price - 0.001;
+        const canBuy3 = gameState.money >= ing.price * 3 - 0.001;
+        html += `
+          <div class="item-card">
+            <div class="card-row">
+              <div class="item-info">
+                <div class="item-icon">${ing.icon}</div>
+                <div>
+                  <div class="item-name">${ing.name}</div>
+                  <div class="item-sub">${formatBRL(ing.price)} / unid.</div>
+                </div>
+              </div>
+              <span class="stock-badge">Estoque: ${qty}</span>
+            </div>
+            <div class="card-row">
+              <span style="font-size:0.74rem; color:#8D6E63;">${ing.desc}</span>
+              <div class="btn-group">
+                <button class="btn btn-primary" data-buy="${ing.id}" data-qty="1" ${canBuy1 ? '' : 'disabled'}>+1</button>
+                <button class="btn btn-soft" data-buy="${ing.id}" data-qty="3" ${canBuy3 ? '' : 'disabled'}>+3</button>
+              </div>
+            </div>
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    function renderCozinhaTab() {
+      let html = `
+        <div class="section-header">
+          <h2>Cozinha Fogagnoli</h2>
+          <span>Venda: ${formatBRL(SALE_PRICE)} / unid.</span>
+        </div>
+      `;
+
+      if (gameState.cooking) {
+        const activeRecipe = getRecipeById(gameState.cooking.recipeId);
+        const pct = Math.round(gameState.cooking.progress);
+        html += `
+          <div class="cooking-box">
+            <div class="cooking-top">
+              <div class="cooking-title">${activeRecipe.icon} Preparando: ${activeRecipe.name}</div>
+              <strong id="cook-pct">${pct}%</strong>
+            </div>
+            <div class="cook-progress-track">
+              <div class="cook-progress-fill" id="cook-fill" style="width:${pct}%"></div>
+            </div>
+            <button class="btn btn-stir" data-action="stir">🥄 Mexer Rápido! (+Progresso)</button>
+          </div>
+        `;
+      }
+
+      RECIPES.forEach(recipe => {
+        const craftable = canCraftRecipe(recipe) && !gameState.cooking;
+        const cost = getRecipeCost(recipe);
+        const stock = gameState.sweets[recipe.id];
+
+        const chipsHtml = Object.entries(recipe.reqs).map(([ingId, reqQty]) => {
+          const ing = getIngredientById(ingId);
+          const owned = gameState.ingredients[ingId];
+          const ok = owned >= reqQty;
+          return `<span class="req-chip ${ok ? 'ok' : 'missing'}">${ing.icon} ${owned}/${reqQty} ${ing.name.split(' ')[0]}</span>`;
+        }).join('');
+
+        html += `
+          <div class="item-card">
+            <div class="card-row">
+              <div class="item-info">
+                <div class="item-icon">${recipe.icon}</div>
+                <div>
+                  <div class="item-name">${recipe.name}</div>
+                  <div class="item-sub">${recipe.subtitle}</div>
+                </div>
+              </div>
+              <span class="stock-badge">Vitrine: ${stock}</span>
+            </div>
+            <div class="recipe-reqs">${chipsHtml}</div>
+            <div class="card-row">
+              <span style="font-size:0.74rem; color:#8D6E63; font-weight:600;">Custo insumos: ${formatBRL(cost)}</span>
+              <button class="btn btn-primary" data-cook="${recipe.id}" ${craftable ? '' : 'disabled'}>
+                ${gameState.cooking ? '⏳ Ocupado' : '👩‍🍳 Preparar'}
+              </button>
+            </div>
+          </div>
+        `;
+      });
+
+      return html;
+    }
+
+    function renderBalcaoTab() {
+      let html = `
+        <div class="section-header">
+          <h2>Balcão de Vendas</h2>
+          <span>${formatBRL(SALE_PRICE)} por doce</span>
+        </div>
+      `;
+
+      if (gameState.customer) {
+        const c = gameState.customer;
+        const canDeliver = canFulfillOrder(c);
+        const orderTotal = c.totalUnits * SALE_PRICE;
+
+        const orderItemsHtml = Object.entries(c.items).map(([rId, qty]) => {
+          const r = getRecipeById(rId);
+          const have = gameState.sweets[rId];
+          const ok = have >= qty;
+          return `
+            <div class="order-item">
+              <span>${r.icon} ${qty}x ${r.name}</span>
+              <span class="order-status ${ok ? 'ready' : 'need'}">${have}/${qty} ${ok ? '✓' : 'Falta'}</span>
+            </div>
+          `;
+        }).join('');
+
+        html += `
+          <div class="customer-card">
+            <div class="customer-head">
+              <div class="customer-avatar">${c.profile.avatar}</div>
+              <div>
+                <div class="item-name">${c.profile.name}</div>
+                <div class="customer-quote">"${c.profile.quote}"</div>
+              </div>
+            </div>
+            <div class="order-list">${orderItemsHtml}</div>
+            <div class="card-row" style="font-size:0.85rem; font-weight:700; color:#5D4037;">
+              <span>Total (${c.totalUnits} ${c.totalUnits === 1 ? 'unidade' : 'unidades'}):</span>
+              <span style="color:#D81B60; font-size:1rem;">${formatBRL(orderTotal)}</span>
+            </div>
+            <button class="btn btn-primary" data-action="deliver" ${canDeliver ? '' : 'disabled'} style="width:100%; padding:11px;">
+              ✨ Entregar Pedido (+${formatBRL(orderTotal)})
+            </button>
+            <button class="btn btn-outline-danger" data-action="dismiss" style="width:100%;">
+              ✖ Dispensar / Recusar Cliente
+            </button>
+          </div>
+        `;
+      } else {
+        html += `
+          <div class="waiting-box">
+            <div style="font-size:2rem; margin-bottom:6px;">🛎️</div>
+            <strong>Próximo cliente entrando no Ateliê...</strong>
+            <div style="font-size:0.78rem; margin-top:4px;">Aproveite para abastecer sua vitrine na Cozinha!</div>
+          </div>
+        `;
+      }
+
+      // Vitrine Summary
+      html += `
+        <div class="section-header" style="margin-top:4px;">
+          <h2>Doces na Vitrine</h2>
+          <span>Estoque pronto</span>
+        </div>
+        <div class="sweets-mini-grid">
+          ${RECIPES.map(r => `
+            <div class="mini-stock-pill">
+              <span>${r.icon} ${r.name.split(' ')[0]}</span>
+              <span class="stock-badge">${gameState.sweets[r.id]}</span>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      return html;
+    }
+
+    function updateUI() {
+      updateHUD();
+
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === gameState.activeTab);
+      });
+
+      if (gameState.activeTab === 'mercado') {
+        dom.panelBody.innerHTML = renderMercadoTab();
+      } else if (gameState.activeTab === 'cozinha') {
+        dom.panelBody.innerHTML = renderCozinhaTab();
+      } else {
+        dom.panelBody.innerHTML = renderBalcaoTab();
+      }
+    }
+
+    // Event Delegation for Panel Actions
+    dom.panelBody.addEventListener('click', (e) => {
+      const btn = e.target.closest('button');
+      if (!btn || btn.disabled) return;
+
+      if (btn.dataset.buy) {
+        buyIngredient(btn.dataset.buy, Number(btn.dataset.qty || 1));
+      } else if (btn.dataset.cook) {
+        startCooking(btn.dataset.cook);
+      } else if (btn.dataset.action === 'stir') {
+        stirFaster();
+      } else if (btn.dataset.action === 'deliver') {
+        deliverOrder();
+      } else if (btn.dataset.action === 'dismiss') {
+        dismissCustomer();
+      } else if (btn.dataset.action === 'rescue') {
+        claimEmergencyRescue();
+      }
+    });
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        gameState.activeTab = btn.dataset.tab;
+        sfx.ensure();
+        updateUI();
+      });
+    });
+
+    // Camera preset buttons
+    document.querySelectorAll('.cam-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        setCameraPreset(btn.dataset.cam);
+      });
+    });
+
+    // Audio toggle
+    dom.btnAudio.addEventListener('click', () => {
+      sfx.enabled = !sfx.enabled;
+      dom.btnAudio.textContent = sfx.enabled ? '🔊 Som' : '🔇 Mudo';
+      if (sfx.enabled) sfx.playBuy();
+    });
+
+    // Mobile panel toggle
+    dom.panelToggleFab.addEventListener('click', () => {
+      const collapsed = dom.sidePanel.classList.toggle('collapsed');
+      dom.panelToggleFab.textContent = collapsed ? '📋 Abrir Painel' : '✖ Fechar Painel';
+    });
+
+    // Next day modal button
+    dom.btnNextDay.addEventListener('click', advanceToNextDay);
+
+    // =========================================================================
+    // 8. LOOP PRINCIPAL (ANIMAÇÕES 3D + LÓGICA POR FRAME)
+    // =========================================================================
+    let lastTime = performance.now();
+    let steamAccum = 0;
+
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+
+      // --- Game Logic Tick ---
+      if (gameState.cooking) {
+        const cook = gameState.cooking;
+        cook.progress += (100 / cook.duration) * dt;
+        if (cook.stirBoostTimer > 0) cook.stirBoostTimer -= dt;
+
+        steamAccum += dt;
+        if (steamAccum > (cook.stirBoostTimer > 0 ? 0.12 : 0.35)) {
+          steamAccum = 0;
+          spawnSteamParticle();
+        }
+
+        if (cook.progress >= 100) {
+          completeCooking();
+        } else if (gameState.activeTab === 'cozinha') {
+          updateCookingBarDOM();
+        }
+      }
+
+      if (!gameState.customer && !gameState.dayGoalPendingModal) {
+        gameState.customerCooldown -= dt;
+        if (gameState.customerCooldown <= 0) {
+          spawnCustomerOrder();
+        }
+      }
+
+      // --- 3D Chef & Spoon Animation ---
+      const timeSec = now * 0.001;
+      if (chefGroup) {
+        chefGroup.position.y = Math.sin(timeSec * 2.4) * 0.015;
+        chefHead.rotation.z = Math.sin(timeSec * 1.4) * 0.05;
+
+        if (gameState.cooking) {
+          const fast = gameState.cooking.stirBoostTimer > 0;
+          const speed = fast ? 15 : 5.5;
+          spoonGroup.rotation.y += dt * speed;
+          chefRightArm.rotation.x = -0.65 + Math.sin(timeSec * speed) * 0.28;
+          chefRightArm.rotation.z = Math.cos(timeSec * speed) * 0.14;
+          chefLeftArm.rotation.x = -0.35 + Math.sin(timeSec * 2) * 0.05;
+          stoveGlowMaterial.color.setHex(0xFF5722);
+        } else {
+          spoonGroup.rotation.y += dt * 0.35;
+          chefRightArm.rotation.x = -0.15 + Math.sin(timeSec * 2) * 0.05;
+          chefRightArm.rotation.z = 0;
+          chefLeftArm.rotation.x = -0.15 - Math.sin(timeSec * 2) * 0.05;
+          stoveGlowMaterial.color.setHex(0xB85D43);
+        }
+      }
+
+      // --- 3D Customer Movement Animation ---
+      if (customer3D) {
+        const dx = customer3D.targetX - customer3D.group.position.x;
+        const dz = customer3D.targetZ - customer3D.group.position.z;
+        const dist = Math.hypot(dx, dz);
+
+        if (dist > 0.06) {
+          const speed = customer3D.phase === 'entering' ? 1.8 : 2.3;
+          customer3D.group.position.x += (dx / dist) * speed * dt;
+          customer3D.group.position.z += (dz / dist) * speed * dt;
+          customer3D.group.rotation.y = Math.atan2(dx, dz);
+
+          customer3D.walkPhase += dt * 10;
+          customer3D.leftLeg.rotation.x = Math.sin(customer3D.walkPhase) * 0.45;
+          customer3D.rightLeg.rotation.x = -Math.sin(customer3D.walkPhase) * 0.45;
+          customer3D.rightArm.rotation.x = Math.sin(customer3D.walkPhase) * 0.3;
+        } else {
+          customer3D.leftLeg.rotation.x = 0;
+          customer3D.rightLeg.rotation.x = 0;
+          if (customer3D.phase === 'entering') {
+            customer3D.phase = 'waiting';
+            // Face the counter/vitrine
+            customer3D.group.rotation.y = Math.PI;
+          } else if (customer3D.phase === 'waiting') {
+            customer3D.group.position.y = Math.abs(Math.sin(timeSec * 2.5)) * 0.025;
+            customer3D.rightArm.rotation.x = Math.sin(timeSec * 2) * 0.08;
+          } else if (customer3D.phase.startsWith('leaving')) {
+            scene.remove(customer3D.group);
+            customer3D = null;
+          }
+        }
+      }
+
+      // --- Update Particles ---
+      for (let i = steamParticles.length - 1; i >= 0; i--) {
+        const sp = steamParticles[i];
+        sp.life -= dt * 0.9;
+        sp.mesh.position.y += sp.speedY * dt;
+        sp.mesh.scale.addScalar(dt * 0.6);
+        sp.mesh.material.opacity = Math.max(0, sp.life * 0.55);
+        if (sp.life <= 0) {
+          scene.remove(sp.mesh);
+          steamParticles.splice(i, 1);
+        }
+      }
+
+      for (let i = celebrationParticles.length - 1; i >= 0; i--) {
+        const cp = celebrationParticles[i];
+        cp.life -= dt * 1.1;
+        cp.vy -= dt * 4.5;
+        cp.mesh.position.x += cp.vx * dt;
+        cp.mesh.position.y += cp.vy * dt;
+        cp.mesh.position.z += cp.vz * dt;
+        cp.mesh.material.opacity = Math.max(0, cp.life);
+        if (cp.life <= 0) {
+          scene.remove(cp.mesh);
+          celebrationParticles.splice(i, 1);
+        }
+      }
+
+      // --- Smooth Camera Damping ---
+      const damp = 1 - Math.exp(-7 * dt);
+      camControl.currentTarget.lerp(camControl.desiredTarget, damp);
+      camControl.radius += (camControl.desiredRadius - camControl.radius) * damp;
+      camControl.theta += (camControl.desiredTheta - camControl.theta) * damp;
+      camControl.phi += (camControl.desiredPhi - camControl.phi) * damp;
+
+      const sinPhi = Math.sin(camControl.phi);
+      camera.position.set(
+        camControl.currentTarget.x + camControl.radius * sinPhi * Math.sin(camControl.theta),
+        camControl.currentTarget.y + camControl.radius * Math.cos(camControl.phi),
+        camControl.currentTarget.z + camControl.radius * sinPhi * Math.cos(camControl.theta)
+      );
+      camera.lookAt(camControl.currentTarget);
+
+      renderer.render(scene, camera);
+    }
+
+    // =========================================================================
+    // 9. INICIALIZAÇÃO
+    // =========================================================================
+    initThreeScene();
+    syncVitrine3D();
+    updateUI();
+    showToast('Bem-vindo(a) ao Ateliê Fogagnoli! Compre ingredientes no Mercado.', 'pink');
+    requestAnimationFrame(animate);
+  })();
+  </script>
+</body>
+</html>

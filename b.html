@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>minha lista — Clean & Minimalista</title>
+  <meta name="description" content="Aplicativo elegante, minimalista e funcional para organizar listas de compras com controle financeiro e orçamentos.">
+  <link rel="icon" type="image/svg+xml" href="assets/favicon.svg">
+
+  <!-- Google Fonts: DM Sans & Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,300..800;1,9..40,300..800&family=Inter:ital,opsz,wght@0,14..32,300..700;1,14..32,300..700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest" defer></script>
+</head>
+<body>
+  <div class="app-layout">
+    <!-- CABEÇALHO -->
+    <header class="app-header" role="banner">
+      <div class="header-container">
+        <div class="header-brand-group">
+          <div class="brand-logo" aria-hidden="true">
+            <svg class="icon-brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4Z"/>
+              <path d="M3 6h18"/>
+              <path d="M16 10a4 4 0 0 1-8 0"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <div class="brand-title-wrap">
+              <h1 class="brand-title">minha lista</h1>
+              <span class="brand-badge">supermercado</span>
+            </div>
+            <p class="brand-greeting">Vamos organizar suas compras?</p>
+          </div>
+        </div>
+
+        <div class="header-meta-group">
+          <div class="header-date" id="currentDateDisplay" aria-label="Data atual">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="18" height="18" x="3" y="4" rx="2" ry="2"/>
+              <line x1="16" x2="16" y1="2" y2="6"/>
+              <line x1="8" x2="8" y1="2" y2="6"/>
+              <line x1="3" x2="21" y1="10" y2="10"/>
+            </svg>
+            <span id="formattedDateText">Carregando data...</span>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline" id="btnManageLists" title="Gerenciar todas as listas">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 6h18"/>
+                <path d="M7 12h10"/>
+                <path d="M10 18h4"/>
+              </svg>
+              <span>Minhas Listas</span>
+            </button>
+            <button type="button" class="btn btn-primary" id="btnNewList" title="Criar nova lista">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="12" y1="5" x2="12" y2="19"/>
+                <line x1="5" y1="12" x2="19" y2="12"/>
+              </svg>
+              <span>+ Nova lista</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-content" role="main">
+      <!-- BARRA DE GESTÃO DA LISTA ATIVA -->
+      <section class="active-list-bar card" aria-label="Informações da lista ativa">
+        <div class="active-list-main">
+          <div class="list-selector-wrapper">
+            <label for="listSelectDropdown" class="sr-only">Selecione a lista de compras</label>
+            <div class="custom-select-list">
+              <select id="listSelectDropdown" class="list-select-native" aria-label="Alternar entre listas"></select>
+            </div>
+            <span class="list-status-badge" id="listStatusBadge">Ativa</span>
+          </div>
+          <div class="active-list-details">
+            <span class="active-list-count" id="activeListCount">0 itens</span>
+            <span class="bullet-divider">•</span>
+            <span class="active-list-date" id="activeListDate">Criada recentemente</span>
+          </div>
+        </div>
+
+        <div class="active-list-actions">
+          <button type="button" class="btn-action" id="btnRenameCurrentList" title="Renomear esta lista">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/>
+              <path d="m15 5 4 4"/>
+            </svg>
+            <span>Renomear</span>
+          </button>
+
+          <button type="button" class="btn-action" id="btnSetBudget" title="Definir ou editar orçamento">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/>
+              <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>
+            </svg>
+            <span id="btnBudgetLabel">Orçamento</span>
+          </button>
+
+          <button type="button" class="btn-action" id="btnDuplicateCurrentList" title="Duplicar esta lista">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect width="13" height="13" x="9" y="9" rx="2" ry="2"/>
+              <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>
+            </svg>
+            <span>Duplicar</span>
+          </button>
+
+          <button type="button" class="btn-action" id="btnToggleListCompletion" title="Marcar lista como concluída">
+            <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/>
+              <path d="m9 12 2 2 4-4"/>
+            </svg>
+            <span id="btnToggleCompletionLabel">Concluir</span>
+          </button>
+
+          <div class="dropdown-more">
+            <button type="button" class="btn-action btn-icon-only" id="btnMoreListOptions" aria-label="Mais opções da lista">
+              <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="1"/>
+                <circle cx="19" cy="12" r="1"/>
+                <circle cx="5" cy="12" r="1"/>
+              </svg>
+            </button>
+            <div class="dropdown-menu" id="moreListDropdownMenu">
+              <button type="button" class="dropdown-item" id="btnClearCompletedItems">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m3 3 18 18"/>
+                  <path d="M10.5 5H19a2 2 0 0 1 2 2v10a2 2 0 0 1-.5.5"/>
+                  <path d="M5 5v12a2 2 0 0 0 2 2h10"/>
+                </svg>
+                <span>Limpar itens comprados</span>
+              </button>
+              <button type="button" class="dropdown-item text-danger" id="btnDeleteCurrentList">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+                <span>Excluir esta lista</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- PAINEL PRINCIPAL / DASHBOARD DE RESUMO -->
+      <section class="summary-section" aria-label="Resumo da compra">
+        <div class="summary-cards-grid">
+          <!-- Total de Produtos -->
+          <article class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-card-title">Total de produtos</span>
+              <div class="summary-card-icon" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7.5 4.27 9 5.15"/>
+                  <path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/>
+                  <path d="m3.3 7 8.7 5 8.7-5"/>
+                  <path d="M12 22V12"/>
+                </svg>
+              </div>
+            </div>
+            <div class="summary-card-value" id="summaryTotalItems">0</div>
+            <p class="summary-card-footer" id="summaryItemsFooter">Nenhum item na lista</p>
+          </article>
+
+          <!-- Produtos Comprados -->
+          <article class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-card-title">Produtos comprados</span>
+              <div class="summary-card-icon bought-accent" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <path d="m9 12 2 2 4-4"/>
+                </svg>
+              </div>
+            </div>
+            <div class="summary-card-value" id="summaryBoughtItems">0</div>
+            <p class="summary-card-footer" id="summaryBoughtPercentage">0% concluído</p>
+          </article>
+
+          <!-- Produtos Pendentes -->
+          <article class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-card-title">Produtos pendentes</span>
+              <div class="summary-card-icon pending-accent" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="12" cy="12" r="10"/>
+                  <polyline points="12 6 12 12 16 14"/>
+                </svg>
+              </div>
+            </div>
+            <div class="summary-card-value" id="summaryPendingItems">0</div>
+            <p class="summary-card-footer" id="summaryPendingFooter">Aguardando no carrinho</p>
+          </article>
+
+          <!-- Valor Estimado -->
+          <article class="summary-card">
+            <div class="summary-card-header">
+              <span class="summary-card-title">Valor estimado</span>
+              <div class="summary-card-icon price-accent" aria-hidden="true">
+                <svg class="icon-md" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="12" y1="2" x2="12" y2="22"/>
+                  <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/>
+                </svg>
+              </div>
+            </div>
+            <div class="summary-card-value" id="summaryEstimatedTotal">R$ 0,00</div>
+            <p class="summary-card-footer" id="summaryPriceDisclaimer">Todos com preço</p>
+          </article>
+        </div>
+
+        <!-- Barra de Progresso de Itens Comprados -->
+        <div class="items-progress-card card">
+          <div class="progress-info-row">
+            <span class="progress-label" id="progressItemsCountText">Progresso dos itens: 0 de 0 comprados</span>
+            <span class="progress-percent-text" id="progressItemsPercentText">0%</span>
+          </div>
+          <div class="progress-track" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" id="itemsProgressBar">
+            <div class="progress-fill" id="itemsProgressFill" style="width: 0%"></div>
+          </div>
+        </div>
+
+        <!-- CONTROLE FINANCEIRO & ORÇAMENTO -->
+        <div class="financial-control-card card" id="financialControlCard">
+          <div class="financial-header">
+            <div class="financial-title-wrap">
+              <div class="financial-icon-circle" aria-hidden="true">
+                <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <rect width="20" height="14" x="2" y="5" rx="2"/>
+                  <line x1="2" x2="22" y1="10" y2="10"/>
+                </svg>
+              </div>
+              <div>
+                <h2 class="financial-title">Controle Financeiro</h2>
+                <p class="financial-subtitle">Acompanhe seu orçamento e gastos planejados</p>
+              </div>
+            </div>
+            <button type="button" class="btn btn-outline btn-sm" id="btnOpenBudgetModal">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+              </svg>
+              <span id="financialBudgetBtnText">Definir Orçamento</span>
+            </button>
+          </div>
+
+          <div class="financial-metrics-grid">
+            <div class="financial-metric-item">
+              <span class="metric-label">Gasto até agora (comprados)</span>
+              <span class="metric-value spent-highlight" id="financialSpentTotal">R$ 0,00</span>
+              <span class="metric-sub" id="financialSpentCount">0 itens com preço</span>
+            </div>
+            <div class="financial-metric-item">
+              <span class="metric-label">Valor pendente</span>
+              <span class="metric-value pending-highlight" id="financialPendingTotal">R$ 0,00</span>
+              <span class="metric-sub" id="financialPendingCount">0 itens a comprar</span>
+            </div>
+            <div class="financial-metric-item">
+              <span class="metric-label">Total estimado (100%)</span>
+              <span class="metric-value total-highlight" id="financialGrandTotal">R$ 0,00</span>
+              <span class="metric-sub" id="financialPartialNote">Cálculo exato</span>
+            </div>
+            <div class="financial-metric-item">
+              <span class="metric-label">Orçamento estipulado</span>
+              <span class="metric-value budget-highlight" id="financialBudgetValue">Não definido</span>
+              <span class="metric-sub" id="financialBudgetBalance">Defina um teto de gastos</span>
+            </div>
+          </div>
+
+          <!-- Barra de Progresso do Orçamento (se definido) -->
+          <div class="budget-progress-container" id="budgetProgressContainer" style="display: none;">
+            <div class="progress-info-row">
+              <span class="progress-label" id="budgetProgressLabel">Gasto do orçamento: R$ 0,00 de R$ 0,00</span>
+              <span class="progress-percent-text" id="budgetProgressPercent">0%</span>
+            </div>
+            <div class="progress-track" id="budgetProgressBar">
+              <div class="progress-fill budget-fill" id="budgetProgressFill" style="width: 0%"></div>
+            </div>
+            <div class="budget-alert-box" id="budgetAlertBox" style="display: none;">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"/>
+                <line x1="12" x2="12" y1="8" y2="12"/>
+                <line x1="12" x2="12.01" y1="16" y2="16"/>
+              </svg>
+              <span id="budgetAlertMessage">Atenção: O total estimado ultrapassa o seu orçamento em R$ 0,00.</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ÁREA DE PRODUTOS: FORMULÁRIO + LISTA -->
+      <section class="products-area" aria-label="Gerenciamento de produtos">
+        <!-- FORMULÁRIO DE ADIÇÃO DE PRODUTO -->
+        <div class="card form-card">
+          <div class="form-card-header">
+            <div class="form-title-wrap">
+              <h2 class="section-title">Adicionar Produto</h2>
+              <span class="section-subtitle">Pressione Enter ou clique em Adicionar</span>
+            </div>
+          </div>
+
+          <form id="addProductForm" class="add-product-form" novalidate>
+            <div class="form-grid">
+              <!-- Nome do Produto -->
+              <div class="form-group col-name">
+                <label for="productNameInput" class="form-label">Nome do produto <span class="required">*</span></label>
+                <div class="input-icon-wrap">
+                  <input type="text" id="productNameInput" class="form-input" placeholder="Ex: Café em grãos, Maçã Gala..." required autocomplete="off">
+                </div>
+              </div>
+
+              <!-- Quantidade -->
+              <div class="form-group col-qty">
+                <label for="productQtyInput" class="form-label">Qtd. <span class="required">*</span></label>
+                <input type="number" id="productQtyInput" class="form-input" value="1" min="0.01" step="any" required>
+              </div>
+
+              <!-- Unidade de Medida -->
+              <div class="form-group col-unit">
+                <label for="productUnitSelect" class="form-label">Unidade</label>
+                <select id="productUnitSelect" class="form-select">
+                  <option value="un">un (unidade)</option>
+                  <option value="kg">kg (quilo)</option>
+                  <option value="g">g (grama)</option>
+                  <option value="l">l (litro)</option>
+                  <option value="ml">ml (mililitro)</option>
+                  <option value="pct">pct (pacote)</option>
+                  <option value="cx">cx (caixa)</option>
+                  <option value="dz">dz (dúzia)</option>
+                  <option value="lata">lata</option>
+                  <option value="garrafa">garrafa</option>
+                  <option value="bandeja">bandeja</option>
+                  <option value="saco">saco</option>
+                </select>
+              </div>
+
+              <!-- Categoria -->
+              <div class="form-group col-cat">
+                <label for="productCategorySelect" class="form-label">Categoria</label>
+                <select id="productCategorySelect" class="form-select">
+                  <option value="Frutas e verduras">🍎 Frutas e verduras</option>
+                  <option value="Carnes e peixes">🥩 Carnes e peixes</option>
+                  <option value="Padaria">🥖 Padaria</option>
+                  <option value="Laticínios">🧀 Laticínios</option>
+                  <option value="Bebidas">☕ Bebidas</option>
+                  <option value="Mercearia" selected>📦 Mercearia</option>
+                  <option value="Limpeza">✨ Limpeza</option>
+                  <option value="Higiene pessoal">🧴 Higiene pessoal</option>
+                  <option value="Congelados">❄️ Congelados</option>
+                  <option value="Outros">🏷️ Outros</option>
+                </select>
+              </div>
+
+              <!-- Preço Unitário Opcional -->
+              <div class="form-group col-price">
+                <label for="productPriceInput" class="form-label">Preço unit. (opcional)</label>
+                <div class="price-input-wrapper">
+                  <span class="currency-symbol">R$</span>
+                  <input type="text" inputmode="decimal" id="productPriceInput" class="form-input price-input" placeholder="0,00" autocomplete="off">
+                </div>
+              </div>
+
+              <!-- Botão Adicionar -->
+              <div class="form-group col-btn">
+                <button type="submit" class="btn btn-primary btn-add-submit" id="btnSubmitAddProduct">
+                  <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="12" y1="5" x2="12" y2="19"/>
+                    <line x1="5" y1="12" x2="19" y2="12"/>
+                  </svg>
+                  <span>Adicionar</span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </div>
+
+        <!-- BARRA DE PESQUISA, FILTROS E ORDENAÇÃO -->
+        <div class="list-controls-card card">
+          <div class="controls-top-row">
+            <!-- Campo de Busca -->
+            <div class="search-box">
+              <svg class="icon-sm search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8"/>
+                <path d="m21 21-4.3-4.3"/>
+              </svg>
+              <input type="text" id="searchInput" class="search-input" placeholder="Buscar produtos na lista..." autocomplete="off">
+              <button type="button" class="btn-clear-search" id="btnClearSearch" title="Limpar pesquisa" aria-label="Limpar pesquisa" style="display: none;">
+                <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/>
+                  <line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+
+            <!-- Filtros de Status (Tabs/Chips) -->
+            <div class="filter-pills" role="tablist" aria-label="Filtrar por status">
+              <button type="button" class="filter-pill active" data-status="all" role="tab" aria-selected="true">
+                Todos <span class="pill-count" id="countPillAll">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="pending" role="tab" aria-selected="false">
+                Pendentes <span class="pill-count" id="countPillPending">0</span>
+              </button>
+              <button type="button" class="filter-pill" data-status="bought" role="tab" aria-selected="false">
+                Comprados <span class="pill-count" id="countPillBought">0</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="controls-bottom-row">
+            <!-- Filtro de Categoria -->
+            <div class="filter-select-group">
+              <label for="categoryFilterSelect" class="control-label">Categoria:</label>
+              <select id="categoryFilterSelect" class="form-select select-compact">
+                <option value="all">Todas as categorias</option>
+                <option value="Frutas e verduras">Frutas e verduras</option>
+                <option value="Carnes e peixes">Carnes e peixes</option>
+                <option value="Padaria">Padaria</option>
+                <option value="Laticínios">Laticínios</option>
+                <option value="Bebidas">Bebidas</option>
+                <option value="Mercearia">Mercearia</option>
+                <option value="Limpeza">Limpeza</option>
+                <option value="Higiene pessoal">Higiene pessoal</option>
+                <option value="Congelados">Congelados</option>
+                <option value="Outros">Outros</option>
+              </select>
+            </div>
+
+            <!-- Ordenação -->
+            <div class="sort-select-group">
+              <label for="sortSelect" class="control-label">Ordenar:</label>
+              <select id="sortSelect" class="form-select select-compact">
+                <option value="name-asc">Nome (A - Z)</option>
+                <option value="name-desc">Nome (Z - A)</option>
+                <option value="category">Por Categoria</option>
+                <option value="price-asc">Menor Preço</option>
+                <option value="price-desc">Maior Preço</option>
+                <option value="created-desc">Recentes Primeiro</option>
+                <option value="created-asc">Antigos Primeiro</option>
+              </select>
+            </div>
+
+            <!-- Toggle Agrupar por Categoria -->
+            <button type="button" class="btn-toggle-group" id="btnToggleGroupCategory" title="Agrupar produtos por categoria">
+              <svg class="icon-xs" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect width="7" height="7" x="3" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="3" rx="1"/>
+                <rect width="7" height="7" x="14" y="14" rx="1"/>
+                <rect width="7" height="7" x="3" y="14" rx="1"/>
+              </svg>
+              <span>Agrupar por categoria</span>
+            </button>
+
+            <!-- Limpar Filtros -->
+            <button type="button" class="btn-text-sm" id="btnResetFilters" style="display: none;">
+              Limpar filtros
+            </button>
+          </div>
+        </div>
+
+        <!-- LISTA DE PRODUTOS RENDERIZADA -->
+        <div class="products-list-container" id="productsListContainer" aria-live="polite">
+          <!-- O conteúdo é injetado via script.js -->
+        </div>
+      </section>
+    </main>
+
+    <!-- RODAPÉ CLEAN -->
+    <footer class="app-footer">
+      <div class="footer-inner">
+        <p>minha lista — Simplicidade, organização e controle financeiro para suas compras.</p>
+        <span class="footer-storage-note">Seus dados ficam salvos com segurança no seu navegador.</span>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ================= MODAIS ================= -->
+
+  <!-- MODAL: NOVA LISTA -->
+  <div class="modal-overlay" id="modalNewList" role="dialog" aria-modal="true" aria-labelledby="modalNewListTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalNewListTitle">Criar Nova Lista</h2>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="formNewList">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="newListNameInput" class="form-label">Nome da lista <span class="required">*</span></label>
+            <input type="text" id="newListNameInput" class="form-input" placeholder="Ex: Compra do mês" required autocomplete="off">
+          </div>
+
+          <div class="suggestions-group">
+            <span class="suggestions-label">Sugestões de nomes:</span>
+            <div class="chips-container" id="newListSuggestions">
+              <button type="button" class="chip-suggestion">Compra do mês</button>
+              <button type="button" class="chip-suggestion">Feira da semana</button>
+              <button type="button" class="chip-suggestion">Churrasco</button>
+              <button type="button" class="chip-suggestion">Produtos de limpeza</button>
+              <button type="button" class="chip-suggestion">Farmácia & Cuidados</button>
+              <button type="button" class="chip-suggestion">Padaria & Laticínios</button>
+            </div>
+          </div>
+
+          <div class="form-group" style="margin-top: 1.25rem;">
+            <label for="newListBudgetInput" class="form-label">Orçamento estimado (opcional)</label>
+            <div class="price-input-wrapper">
+              <span class="currency-symbol">R$</span>
+              <input type="text" inputmode="decimal" id="newListBudgetInput" class="form-input price-input" placeholder="0,00" autocomplete="off">
+            </div>
+            <span class="form-hint">Você poderá alterar ou definir o orçamento quando quiser.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Criar lista</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: RENOMEAR LISTA -->
+  <div class="modal-overlay" id="modalRenameList" role="dialog" aria-modal="true" aria-labelledby="modalRenameListTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalRenameListTitle">Renomear Lista</h2>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="formRenameList">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="renameListNameInput" class="form-label">Novo nome da lista <span class="required">*</span></label>
+            <input type="text" id="renameListNameInput" class="form-input" required autocomplete="off">
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar nome</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: DEFINIR / EDITAR ORÇAMENTO -->
+  <div class="modal-overlay" id="modalBudget" role="dialog" aria-modal="true" aria-labelledby="modalBudgetTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalBudgetTitle">Orçamento da Lista</h2>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="formBudget">
+        <div class="modal-body">
+          <p class="modal-lead-text">Defina o limite de gastos para esta lista para acompanhar o percentual e evitar surpresas.</p>
+          <div class="form-group">
+            <label for="budgetModalInput" class="form-label">Valor do orçamento máximo</label>
+            <div class="price-input-wrapper">
+              <span class="currency-symbol">R$</span>
+              <input type="text" inputmode="decimal" id="budgetModalInput" class="form-input price-input" placeholder="0,00" autocomplete="off">
+            </div>
+            <span class="form-hint">Deixe zerado ou em branco para remover o teto de orçamento.</span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-text text-danger" id="btnRemoveBudget">Remover orçamento</button>
+          <div class="footer-buttons-group">
+            <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+            <button type="submit" class="btn btn-primary">Salvar orçamento</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: EDITAR PRODUTO -->
+  <div class="modal-overlay" id="modalEditProduct" role="dialog" aria-modal="true" aria-labelledby="modalEditProductTitle">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalEditProductTitle">Editar Produto</h2>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <form id="formEditProduct">
+        <input type="hidden" id="editProductId">
+        <div class="modal-body">
+          <div class="form-group">
+            <label for="editProductName" class="form-label">Nome do produto <span class="required">*</span></label>
+            <input type="text" id="editProductName" class="form-input" required autocomplete="off">
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editProductQty" class="form-label">Quantidade <span class="required">*</span></label>
+              <input type="number" id="editProductQty" class="form-input" min="0.01" step="any" required>
+            </div>
+            <div class="form-group">
+              <label for="editProductUnit" class="form-label">Unidade</label>
+              <select id="editProductUnit" class="form-select">
+                <option value="un">un (unidade)</option>
+                <option value="kg">kg (quilo)</option>
+                <option value="g">g (grama)</option>
+                <option value="l">l (litro)</option>
+                <option value="ml">ml (mililitro)</option>
+                <option value="pct">pct (pacote)</option>
+                <option value="cx">cx (caixa)</option>
+                <option value="dz">dz (dúzia)</option>
+                <option value="lata">lata</option>
+                <option value="garrafa">garrafa</option>
+                <option value="bandeja">bandeja</option>
+                <option value="saco">saco</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row-2">
+            <div class="form-group">
+              <label for="editProductCategory" class="form-label">Categoria</label>
+              <select id="editProductCategory" class="form-select">
+                <option value="Frutas e verduras">🍎 Frutas e verduras</option>
+                <option value="Carnes e peixes">🥩 Carnes e peixes</option>
+                <option value="Padaria">🥖 Padaria</option>
+                <option value="Laticínios">🧀 Laticínios</option>
+                <option value="Bebidas">☕ Bebidas</option>
+                <option value="Mercearia">📦 Mercearia</option>
+                <option value="Limpeza">✨ Limpeza</option>
+                <option value="Higiene pessoal">🧴 Higiene pessoal</option>
+                <option value="Congelados">❄️ Congelados</option>
+                <option value="Outros">🏷️ Outros</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="editProductPrice" class="form-label">Preço unit. (opcional)</label>
+              <div class="price-input-wrapper">
+                <span class="currency-symbol">R$</span>
+                <input type="text" inputmode="decimal" id="editProductPrice" class="form-input price-input" placeholder="0,00" autocomplete="off">
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" data-close-modal>Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: GERENCIAR LISTAS / HISTÓRICO -->
+  <div class="modal-overlay" id="modalManageLists" role="dialog" aria-modal="true" aria-labelledby="modalManageListsTitle">
+    <div class="modal-box modal-box-lg">
+      <div class="modal-header">
+        <div>
+          <h2 class="modal-title" id="modalManageListsTitle">Minhas Listas</h2>
+          <p class="modal-lead-text" style="margin: 0.25rem 0 0;">Alterne, consulte ou organize suas listas de compras</p>
+        </div>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="manage-lists-container" id="manageListsContainer">
+          <!-- Renderizado via JS -->
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="btnManageCreateNewList">+ Criar outra lista</button>
+        <button type="button" class="btn btn-outline" data-close-modal>Fechar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: CONFIRMAÇÃO PERSONALIZADA (Substitui confirm/alert) -->
+  <div class="modal-overlay" id="modalConfirm" role="dialog" aria-modal="true" aria-labelledby="modalConfirmTitle">
+    <div class="modal-box modal-box-sm">
+      <div class="modal-header">
+        <h2 class="modal-title" id="modalConfirmTitle">Confirmar Ação</h2>
+        <button type="button" class="btn-modal-close" data-close-modal title="Fechar modal" aria-label="Fechar">
+          <svg class="icon-sm" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="6" x2="6" y2="18"/>
+            <line x1="6" y1="6" x2="18" y2="18"/>
+          </svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="modalConfirmMessage">Você tem certeza que deseja realizar esta ação?</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" id="btnConfirmCancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="btnConfirmOk">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- CONTAINER DE TOASTS / NOTIFICAÇÕES DISCRETAS -->
+  <div class="toast-container" id="toastContainer" aria-live="polite" aria-atomic="true"></div>
+
+  <!-- SCRIPT PRINCIPAL -->
+  <script src="script.js"></script>
+</body>
+</html>
